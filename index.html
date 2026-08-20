@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en" class="dark h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>gplay</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0f19;
+            color: #f1f5f9;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .game-modal-enter {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="min-h-full flex flex-col bg-slate-950 text-slate-100">
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-30 bg-slate-900/80 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25">
+                    <i class="fa-solid fa-gamepad text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">gplay</h1>
+                    <p class="text-[10px] text-slate-400 font-medium -mt-1">school appropriate games</p>
+                </div>
+            </div>
+
+            <!-- Desktop Search Bar -->
+            <div class="hidden md:flex flex-1 max-w-md relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input type="text" id="searchInput" placeholder="Search games or descriptions..." 
+                       class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+            </div>
+
+            <!-- Header Info Badge -->
+            <div class="flex items-center gap-2 text-xs font-medium text-slate-400 bg-slate-800/60 px-3 py-1.5 rounded-lg border border-slate-700/50">
+                <i class="fa-solid fa-list-check text-indigo-400"></i>
+                <span><strong id="gameCount" class="text-indigo-400">0</strong> Games</span>
+            </div>
+        </div>
+
+        <!-- Mobile Search Bar -->
+        <div class="md:hidden px-4 pb-3">
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input type="text" id="mobileSearchInput" placeholder="Search games or descriptions..." 
+                       class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition">
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Games Grid -->
+        <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6">
+            <!-- Dynamic game cards injected via JS -->
+        </div>
+
+        <!-- Empty Search State -->
+        <div id="emptyState" class="hidden flex-col items-center justify-center py-20 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-500 text-2xl mb-4">
+                <i class="fa-solid fa-ghost"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-300">No games found</h3>
+            <p class="text-sm text-slate-500 max-w-xs mt-1">Try searching for a different keyword or description.</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-900 bg-slate-950 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>gplay &bull; The school appropriate playing site.</p>
+        </div>
+    </footer>
+
+    <!-- Fullscreen Game Player Modal -->
+    <div id="gamePlayerModal" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-lg hidden flex-col">
+        <!-- Modal Top Bar -->
+        <div class="h-14 px-4 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-4 select-none shrink-0">
+            <div class="flex items-center gap-3 overflow-hidden">
+                <div class="w-8 h-8 rounded-lg bg-indigo-600/20 border border-indigo-500/30 text-indigo-400 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-gamepad text-sm"></i>
+                </div>
+                <h2 id="activeGameTitle" class="font-bold text-slate-100 text-sm sm:text-base truncate">Playing Game</h2>
+            </div>
+
+            <!-- Control Buttons -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="reloadGameBtn" title="Reload Game" class="h-9 px-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 rounded-lg text-xs font-medium transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span class="hidden sm:inline">Reload</span>
+                </button>
+                <button id="fullscreenGameBtn" title="Toggle Fullscreen" class="h-9 px-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold transition flex items-center gap-1.5 shadow-lg shadow-indigo-600/20">
+                    <i id="fullscreenIcon" class="fa-solid fa-expand"></i>
+                    <span id="fullscreenText" class="hidden sm:inline">Fullscreen</span>
+                </button>
+                <button id="closeGameBtn" title="Close Game" class="h-9 w-9 bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/30 text-rose-300 rounded-lg text-xs font-semibold transition flex items-center justify-center ml-2">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- iFrame Container Wrapper -->
+        <div id="iframeWrapper" class="relative flex-1 w-full bg-black overflow-hidden">
+            <!-- Loading Spinner -->
+            <div id="iframeLoader" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950 z-10 gap-3">
+                <div class="w-10 h-10 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin"></div>
+                <p class="text-xs text-slate-400 font-medium">Loading game frame...</p>
+            </div>
+
+            <!-- Game iFrame -->
+            <iframe id="gameIframe" class="w-full h-full border-0" allow="fullscreen; autoplay; gamepad; clipboard-write" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 border border-slate-700 text-slate-200 text-xs font-medium px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5">
+            <i class="fa-solid fa-circle-info text-indigo-400 text-sm"></i>
+            <span id="toastMsg">Notification message</span>
+        </div>
+    </div>
+
+    <script>
+        // HARDCODED GAMES DATASET
+        const HARDCODED_GAMES = [
+            {
+                id: 'game-brick',
+                title: 'Brick',
+                description: 'Theres a ton of locked tablets. Guess youll toss bricks!',
+                url: './html/brick/index.html?x=1',
+                image: './img/brick.png',
+                isFavorite: false
+            },
+            {
+                id: 'game-bp',
+                title: 'Bad Piggies',
+                description: 'Build contraptions to get to the end.',
+                url: './html/bp/index.html',
+                image: './img/bp.webp',
+                isFavorite: false
+            },
+            {
+                id: 'game-ctr',
+                title: 'Cut The Rope',
+                description: 'Cut some ropes and feed candy to Om Nom!',
+                url: './html/ctr/index.html',
+                image: './img/ctr.png',
+                isFavorite: false
+            },
+            {
+                id: 'game-sm',
+                title: 'Slice Master',
+                description: 'Become the master of slicing.',
+                url: './html/sm/index.html',
+                image: './img/sm.png',
+                isFavorite: false
+            },
+            {
+                id: 'game-fb',
+                title: 'Flappy Bird',
+                description: 'Flap! Flap! Flap thru pipes!',
+                url: './html/fb/index.html',
+                image: './img/fb.jpg',
+                isFavorite: false
+            },
+            {
+                id: 'game-bb',
+                title: 'Block Blast',
+                description: 'Place blocks and match to edges. Powered by Duckget.',
+                url: './html/duckget/index.html#/class/block-blast',
+                image: './img/bb.webp',
+                isFavorite: false
+            },
+            {
+                id: 'game-dd4',
+                title: 'Droistroy 4',
+                description: 'Wreck Android 4. But not with malware!',
+                url: './html/dd4/index.html?x=1',
+                image: './img/dd4.png',
+                isFavorite: false
+            },
+            {
+                id: 'game-abswf',
+                title: 'Angry Birds SWF',
+                description: 'The eggs were stolen by pigs. The solution? Fling birds at pigs. A decently accurate remake!',
+                url: './html/ab/index.html',
+                image: './img/ab.webp',
+                isFavorite: false
+            },
+            {
+                id: 'game-cc1',
+                title: 'Cookie Clicker',
+                description: 'The official Cookie Clicker game. Powered by Duckget.',
+                url: './html/duckget/index.html#/class/cookie-clicker',
+                image: './img/cc1.webp',
+                isFavorite: false
+            },
+            {
+                id: 'game-gd',
+                title: 'Geometry Dash',
+                description: 'Dash thru obstacles, but do not hit them!',
+                url: './html/gd/index.html',
+                image: './img/gd.png',
+                isFavorite: false
+            }
+        ];
+
+        // Global Application State
+        let gamesList = [...HARDCODED_GAMES];
+        let searchQuery = '';
+        let activeGameId = null;
+
+        // DOM Element References (Initialized safely in DOMContentLoaded)
+        let DOM = {};
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // Safely reference all required DOM elements after page render
+            DOM = {
+                gamesGrid: document.getElementById('gamesGrid'),
+                emptyState: document.getElementById('emptyState'),
+                gameCount: document.getElementById('gameCount'),
+                searchInput: document.getElementById('searchInput'),
+                mobileSearchInput: document.getElementById('mobileSearchInput'),
+                gamePlayerModal: document.getElementById('gamePlayerModal'),
+                gameIframe: document.getElementById('gameIframe'),
+                iframeLoader: document.getElementById('iframeLoader'),
+                iframeWrapper: document.getElementById('iframeWrapper'),
+                activeGameTitle: document.getElementById('activeGameTitle'),
+                closeGameBtn: document.getElementById('closeGameBtn'),
+                reloadGameBtn: document.getElementById('reloadGameBtn'),
+                fullscreenGameBtn: document.getElementById('fullscreenGameBtn'),
+                toast: document.getElementById('toast'),
+                toastMsg: document.getElementById('toastMsg')
+            };
+
+            setupEventListeners();
+            renderGames();
+        });
+
+        function renderGames() {
+            if (!DOM.gamesGrid) return;
+            DOM.gamesGrid.innerHTML = '';
+
+            const filtered = gamesList.filter(game => {
+                const query = searchQuery.toLowerCase().trim();
+                const matchesTitle = game.title && game.title.toLowerCase().includes(query);
+                const matchesDesc = game.description && game.description.toLowerCase().includes(query);
+                return matchesTitle || matchesDesc;
+            });
+
+            if (DOM.gameCount) {
+                DOM.gameCount.textContent = filtered.length;
+            }
+
+            if (filtered.length === 0) {
+                if (DOM.emptyState) {
+                    DOM.emptyState.classList.remove('hidden');
+                    DOM.emptyState.classList.add('flex');
+                }
+            } else {
+                if (DOM.emptyState) {
+                    DOM.emptyState.classList.add('hidden');
+                    DOM.emptyState.classList.remove('flex');
+                }
+
+                filtered.forEach(game => {
+                    const card = document.createElement('div');
+                    card.className = "group relative bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden hover:border-slate-700 hover:shadow-xl hover:shadow-indigo-500/5 transition-all duration-300 flex flex-col";
+                    
+                    card.innerHTML = `
+                        <!-- Card Thumbnail -->
+                        <div class="relative w-full aspect-square bg-slate-950 overflow-hidden">
+                            <img src="${game.image}" alt="${game.title}" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                 onerror="this.src='https://placehold.co/600x400/0f172a/94a3b8?text=No+Preview'">
+
+                            <!-- Play Overlay Button -->
+                            <button onclick="openGame('${game.id}')" 
+                                    class="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 backdrop-blur-[2px] transition-opacity duration-300 flex items-center justify-center cursor-pointer">
+                                <div class="w-12 h-12 rounded-full bg-indigo-600 text-white flex items-center justify-center text-lg shadow-lg shadow-indigo-500/40 transform group-hover:scale-110 transition-transform">
+                                    <i class="fa-solid fa-play ml-1"></i>
+                                </div>
+                            </button>
+
+                            <!-- Favorite Button -->
+                            <button onclick="toggleFavorite(event, '${game.id}')" 
+                                    class="absolute top-3 right-3 w-8 h-8 rounded-xl ${game.isFavorite ? 'bg-amber-500/20 text-amber-400 border-amber-500/40' : 'bg-slate-950/60 text-slate-400 border-slate-800 hover:text-white'} border backdrop-blur-md flex items-center justify-center transition-all cursor-pointer">
+                                <i class="fa-solid fa-star text-xs"></i>
+                            </button>
+                        </div>
+
+                        <!-- Card Body Details -->
+                        <div class="p-4 flex flex-col justify-between flex-1 gap-3">
+                            <div>
+                                <h3 class="font-bold text-slate-100 text-base group-hover:text-indigo-400 transition-colors line-clamp-1">${game.title}</h3>
+                                <p class="text-xs text-slate-400 mt-1.5 line-clamp-2 leading-relaxed">${game.description || 'No description available.'}</p>
+                            </div>
+
+                            <div class="pt-2 border-t border-slate-800/80">
+                                <button onclick="openGame('${game.id}')" class="w-full bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white text-xs font-semibold py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-gamepad"></i> Play Game
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    DOM.gamesGrid.appendChild(card);
+                });
+            }
+        }
+
+        function openGame(id) {
+            const game = gamesList.find(g => g.id === id);
+            if (!game || !DOM.gamePlayerModal) return;
+
+            activeGameId = game.id;
+            if (DOM.activeGameTitle) DOM.activeGameTitle.textContent = game.title;
+
+            // Show Loader
+            if (DOM.iframeLoader) {
+                DOM.iframeLoader.classList.remove('hidden');
+                DOM.iframeLoader.classList.add('flex');
+            }
+
+            // Load iframe source
+            if (DOM.gameIframe) {
+                DOM.gameIframe.src = game.url;
+                DOM.gameIframe.onload = () => {
+                    if (DOM.iframeLoader) {
+                        DOM.iframeLoader.classList.add('hidden');
+                        DOM.iframeLoader.classList.remove('flex');
+                    }
+                };
+            }
+
+            // Display Modal
+            DOM.gamePlayerModal.classList.remove('hidden');
+            DOM.gamePlayerModal.classList.add('flex', 'game-modal-enter');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeGame() {
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            }
+
+            if (DOM.gamePlayerModal) {
+                DOM.gamePlayerModal.classList.add('hidden');
+                DOM.gamePlayerModal.classList.remove('flex', 'game-modal-enter');
+            }
+            if (DOM.gameIframe) {
+                DOM.gameIframe.src = 'about:blank';
+            }
+            activeGameId = null;
+            document.body.style.overflow = '';
+        }
+
+        function reloadGame() {
+            if (!activeGameId || !DOM.gameIframe) return;
+            if (DOM.iframeLoader) {
+                DOM.iframeLoader.classList.remove('hidden');
+                DOM.iframeLoader.classList.add('flex');
+            }
+            DOM.gameIframe.src = DOM.gameIframe.src;
+            showToast('Reloading game frame...');
+        }
+
+        function toggleFullscreen() {
+            if (!DOM.iframeWrapper) return;
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                if (DOM.iframeWrapper.requestFullscreen) {
+                    DOM.iframeWrapper.requestFullscreen();
+                } else if (DOM.iframeWrapper.webkitRequestFullscreen) {
+                    DOM.iframeWrapper.webkitRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            }
+        }
+
+        document.addEventListener('fullscreenchange', handleFullscreenUI);
+        document.addEventListener('webkitfullscreenchange', handleFullscreenUI);
+
+        function handleFullscreenUI() {
+            const isFS = !!(document.fullscreenElement || document.webkitFullscreenElement);
+            const icon = document.getElementById('fullscreenIcon');
+            const text = document.getElementById('fullscreenText');
+
+            if (icon && text) {
+                if (isFS) {
+                    icon.className = 'fa-solid fa-compress';
+                    text.textContent = 'Exit Fullscreen';
+                } else {
+                    icon.className = 'fa-solid fa-expand';
+                    text.textContent = 'Fullscreen';
+                }
+            }
+        }
+
+        function toggleFavorite(e, id) {
+            e.stopPropagation();
+            const game = gamesList.find(g => g.id === id);
+            if (game) {
+                game.isFavorite = !game.isFavorite;
+                renderGames();
+                showToast(game.isFavorite ? 'Added to Favorites' : 'Removed from Favorites');
+            }
+        }
+
+        function setupEventListeners() {
+            const handleSearch = (e) => {
+                searchQuery = e.target.value;
+                renderGames();
+            };
+
+            if (DOM.searchInput) DOM.searchInput.addEventListener('input', handleSearch);
+            if (DOM.mobileSearchInput) DOM.mobileSearchInput.addEventListener('input', handleSearch);
+
+            if (DOM.closeGameBtn) DOM.closeGameBtn.addEventListener('click', closeGame);
+            if (DOM.reloadGameBtn) DOM.reloadGameBtn.addEventListener('click', reloadGame);
+            if (DOM.fullscreenGameBtn) DOM.fullscreenGameBtn.addEventListener('click', toggleFullscreen);
+
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && DOM.gamePlayerModal && !DOM.gamePlayerModal.classList.contains('hidden')) {
+                    closeGame();
+                }
+            });
+        }
+
+        function showToast(msg) {
+            if (!DOM.toast || !DOM.toastMsg) return;
+            DOM.toastMsg.textContent = msg;
+
+            DOM.toast.classList.remove('translate-y-20', 'opacity-0');
+            DOM.toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                if (DOM.toast) {
+                    DOM.toast.classList.remove('translate-y-0', 'opacity-100');
+                    DOM.toast.classList.add('translate-y-20', 'opacity-0');
+                }
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
