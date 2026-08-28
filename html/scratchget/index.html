@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Self-Hosted TurboWarp Player</title>
+<title>scratchget</title>
 <script src="https://cdn.jsdelivr.net/npm/@turbowarp/scaffolding@0.4.0/dist/scaffolding-min.js"></script>
 <style>
   html, body {
@@ -57,7 +57,7 @@
   #overlay button:hover { background: #e6ac00; }
   #statusMsg { font-size: 14px; color: #aaa; min-height: 18px; }
   #overlay.loading-only #inputRow,
-  #overlay.loading-only h2 { display: none; }
+  #overlay.loading-only h2 { display: none !important; }
   #overlay.loading-only #statusMsg {
     font-size: 18px;
     color: #fff;
@@ -78,10 +78,9 @@
 <body>
 
 <div id="overlay">
-  <h2>Self-Hosted TurboWarp Player</h2>
   <div id="inputRow" style="display: flex; flex-direction: column; align-items: center; gap: 12px;">
     <input type="text" id="projectIdInput" placeholder="Enter Scratch project ID">
-    <button onclick="startFromInput()">Load Fullscreen</button>
+    <button onclick="startFromInput()">Load Project</button>
   </div>
   <div class="spinner"></div>
   <div id="statusMsg"></div>
@@ -156,7 +155,15 @@
       scaffolding.width = 480;
       scaffolding.height = 360;
       scaffolding.resizeMode = 'preserve-ratio'; // keep correct aspect ratio, letterbox if needed
+      
+      // Initialize scaffolding first so scaffolding.renderer exists
       scaffolding.setup();
+
+      // Enable High Quality Pen on the renderer instance
+      if (scaffolding.renderer) {
+        scaffolding.renderer.highQualityPen = true;
+      }
+
       scaffolding.appendTo(stageContainer);
 
       // Tell scratch-storage where to download costumes/sounds from —
