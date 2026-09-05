@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en" class="dark h-full">
+<head>
+    <base href="..">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>gplay &bull; school-safe games</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        :root {
+            --color-accent: #6366f1;
+            --color-accent-hover: #4f46e5;
+            --color-accent-light: #818cf8;
+            --color-accent-glow: rgba(99, 102, 241, 0.25);
+            --color-accent-subtle: rgba(99, 102, 241, 0.15);
+            --color-bg: #0b0f19;
+            --color-header-bg: #0f172a;
+            --color-card-bg: #0f172a;
+            --color-modal-bg: #0f172a;
+            --color-footer-bg: #070a12;
+            --color-button-bg: #1e293b;
+            --color-button-text: #f1f5f9;
+            --color-search-bg: #020617;
+            --color-search-text: #f1f5f9;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-bg);
+            color: #f1f5f9;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* Dynamic Accent & Background Helper Classes */
+        .dynamic-accent-bg {
+            background-color: var(--color-accent) !important;
+        }
+        .dynamic-accent-hover:hover {
+            background-color: var(--color-accent-hover) !important;
+        }
+        .dynamic-accent-text {
+            color: var(--color-accent-light) !important;
+        }
+        .dynamic-accent-border {
+            border-color: var(--color-accent) !important;
+        }
+        .dynamic-accent-glow {
+            box-shadow: 0 10px 25px -5px var(--color-accent-glow) !important;
+        }
+        .dynamic-gradient {
+            background-image: linear-gradient(135deg, var(--color-accent), var(--color-accent-hover)) !important;
+        }
+        .dynamic-gradient-text {
+            background: linear-gradient(135deg, #ffffff, var(--color-accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .site-header-bg {
+            background-color: var(--color-header-bg) !important;
+        }
+        .site-card-bg {
+            background-color: var(--color-card-bg) !important;
+        }
+        .site-modal-bg {
+            background-color: var(--color-modal-bg) !important;
+        }
+        .site-footer-bg {
+            background-color: var(--color-footer-bg) !important;
+        }
+        .site-button-bg {
+            background-color: var(--color-button-bg) !important;
+            color: var(--color-button-text) !important;
+        }
+        .site-search-bg {
+            background-color: var(--color-search-bg) !important;
+            color: var(--color-search-text) !important;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Animation utilities */
+        .modal-animate-in {
+            animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .preset-chip {
+            transition: all 0.2s ease;
+        }
+        .preset-chip:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="min-h-full flex flex-col bg-slate-950 text-slate-100">
+
+    <header class="sticky top-0 z-30 site-header-bg backdrop-blur-md border-b border-slate-800/80 transition-colors duration-300" id="mainHeader">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl dynamic-gradient flex items-center justify-center text-white shadow-lg dynamic-accent-glow">
+                    <i class="fa-solid fa-gamepad text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold dynamic-gradient-text">gplay</h1>
+                    <p class="text-[10px] text-slate-400 font-medium -mt-1">school appropriate games</p>
+                </div>
+            </div>
+
+            <!-- Desktop Search Bar -->
+            <div class="hidden md:flex flex-1 max-w-md relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input type="text" id="searchInput" placeholder="Search games or descriptions..." 
+                       class="w-full site-search-bg border border-slate-800/80 rounded-xl pl-10 pr-4 py-2 text-sm placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+            </div>
+
+            <!-- Header Info Badges -->
+            <div class="flex items-center gap-2">
+                <!-- Suggest Game Dropdown -->
+                <div class="relative">
+                    <button id="suggestToggleBtn" title="Suggest a Game" class="flex items-center gap-1.5 text-xs font-medium site-button-bg hover:opacity-90 px-3 py-1.5 rounded-lg border border-slate-700/60 transition cursor-pointer">
+                        <i class="fa-solid fa-lightbulb text-amber-400"></i>
+                        <span class="hidden sm:inline">Suggest</span>
+                        <i id="suggestChevron" class="fa-solid fa-chevron-down text-[10px] text-slate-400 transition-transform duration-200"></i>
+                    </button>
+
+                    <!-- Dropdown Menu with Cropped Form iFrame -->
+                    <div id="suggestDropdown" class="hidden absolute right-0 mt-2 w-[400px] max-w-[90vw] site-modal-bg border border-slate-800 rounded-2xl shadow-2xl z-40 overflow-hidden flex-col">
+                        <div class="px-3.5 py-2.5 border-b border-slate-800 flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+                                <i class="fa-solid fa-paper-plane text-indigo-400 dynamic-accent-text"></i> Suggest a Game
+                            </span>
+                            <button id="closeSuggestBtn" class="text-slate-400 hover:text-white text-xs p-1 cursor-pointer">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <div class="relative w-[400px] max-w-full h-[210px] overflow-hidden bg-slate-950">
+                            <iframe 
+                                src="https://docs.google.com/forms/d/e/1FAIpQLSdEkJJvEnO_xGe9BUyYJpTiHlioBHVe3JJh8lDDhHmvcuU7-w/viewform?usp=dialog" 
+                                class="absolute bottom-0 left-0 w-[400px] h-[415px] border-0" 
+                                scrolling="no"
+                                title="Suggest Game Form">
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 text-xs font-medium text-amber-400 bg-amber-500/10 px-3 py-1.5 rounded-lg border border-amber-500/20">
+                    <i class="fa-solid fa-star text-amber-400"></i>
+                    <span><strong id="favCount">0</strong> Saved</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-xs font-medium text-slate-400 bg-slate-800/60 px-3 py-1.5 rounded-lg border border-slate-700/50">
+                    <i class="fa-solid fa-list-check text-indigo-400 dynamic-accent-text"></i>
+                    <span><strong id="gameCount" class="text-indigo-400 dynamic-accent-text">0</strong> Games</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Search Bar -->
+        <div class="md:hidden px-4 pb-3">
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input type="text" id="mobileSearchInput" placeholder="Search games or descriptions..." 
+                       class="w-full site-search-bg border border-slate-800/80 rounded-xl pl-10 pr-4 py-2 text-sm placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition">
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Games Grid -->
+        <div id="gamesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 lg:grid-cols-7 gap-3 sm:gap-3">
+            <!-- Dynamic game cards injected via JS -->
+        </div>
+
+        <!-- Empty Search State -->
+        <div id="emptyState" class="hidden flex-col items-center justify-center py-20 text-center">
+            <div class="w-16 h-16 rounded-2xl site-card-bg border border-slate-800 flex items-center justify-center text-slate-500 text-2xl mb-4">
+                <i class="fa-solid fa-ghost"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-300">No games found</h3>
+            <p class="text-sm text-slate-500 max-w-xs mt-1">Try searching for a different keyword or description.</p>
+        </div>
+    </main>
+
+    <footer class="border-t border-slate-900/90 site-footer-bg py-6 text-center text-xs text-slate-500 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>gplay &bull; The school appropriate playing site.</p>
+            <p class="mt-1">For the best school compliance, some games run off Scratch instead of getting from another game site, to prevent inappropriate ads. The games overall are still mostly the same.</p>
+        </div>
+    </footer>
+
+    <div id="gamePlayerModal" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-lg hidden flex-col">
+        <!-- Modal Top Bar -->
+        <div class="h-14 px-4 site-modal-bg border-b border-slate-800 flex items-center justify-between gap-4 select-none shrink-0">
+            <div class="flex items-center gap-3 overflow-hidden">
+                <div class="w-8 h-8 rounded-lg bg-indigo-600/20 border border-indigo-500/30 text-indigo-400 dynamic-accent-text flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-gamepad text-sm"></i>
+                </div>
+                <h2 id="activeGameTitle" class="font-bold text-slate-100 text-sm sm:text-base truncate">Playing Game</h2>
+            </div>
+
+            <!-- Control Buttons -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="reloadGameBtn" title="Reload Game" class="h-9 px-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 rounded-lg text-xs font-medium transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span class="hidden sm:inline">Reload</span>
+                </button>
+                <button id="fullscreenGameBtn" title="Toggle Fullscreen" class="h-9 px-3 dynamic-accent-bg dynamic-accent-hover text-white rounded-lg text-xs font-semibold transition flex items-center gap-1.5 shadow-lg dynamic-accent-glow cursor-pointer">
+                    <i id="fullscreenIcon" class="fa-solid fa-expand"></i>
+                    <span id="fullscreenText" class="hidden sm:inline">Fullscreen</span>
+                </button>
+                <button id="closeGameBtn" title="Close Game" class="h-9 w-9 bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/30 text-rose-300 rounded-lg text-xs font-semibold transition flex items-center justify-center ml-2 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- iFrame Container Wrapper -->
+        <div id="iframeWrapper" class="relative flex-1 w-full bg-black overflow-hidden">
+            <!-- Loading Spinner -->
+            <div id="iframeLoader" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950 z-10 gap-3">
+                <div class="w-10 h-10 border-4 border-slate-700 border-t-indigo-500 rounded-full animate-spin"></div>
+                <p class="text-xs text-slate-400 font-medium">Loading... If this is taking too long, reload.</p>
+            </div>
+
+            <!-- Game iFrame -->
+            <iframe
+                id="gameIframe"
+                class="w-full h-full border-0"
+                allow="gamepad *; fullscreen *; autoplay *"
+                sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-modals">
+            </iframe>
+        </div>
+    </div>
+
+    <!-- Color Picker Modal -->
+    <div id="colorPickerModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="site-modal-bg border border-slate-800 rounded-2xl w-full max-w-xl shadow-2xl modal-animate-in overflow-hidden flex flex-col max-h-[90vh]">
+            
+            <!-- Modal Header -->
+            <div class="px-5 py-4 border-b border-slate-800/80 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg dynamic-gradient flex items-center justify-center text-white text-xs shadow-md">
+                        <i class="fa-solid fa-palette"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            Site Theme Customizer
+                        </h3>
+                        <p class="text-[11px] text-slate-400">Customize all accents and surface background layers.</p>
+                    </div>
+                </div>
+                <button id="closeColorPickerBtn" class="text-slate-400 hover:text-white text-sm p-1.5 rounded-lg hover:bg-slate-800/80 transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-5 overflow-y-auto space-y-5 flex-1">
+                
+                <!-- Theme Presets -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2.5">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amber-400 mr-1"></i> Preset Color Palettes
+                    </label>
+                    <div class="grid grid-cols-4 gap-2.5" id="presetsContainer">
+                        <!-- Presets dynamically rendered here -->
+                    </div>
+                </div>
+
+                <!-- Custom Hex Color Pickers -->
+                <div class="border-t border-slate-800/80 pt-4 space-y-2.5">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-sliders text-indigo-400 mr-1"></i> Custom Background & Color Controls
+                    </label>
+
+                    <!-- Accent Color Picker -->
+                    <div class="flex items-center justify-between p-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-4 h-4 rounded-full border border-slate-700 shrink-0" id="previewAccentCircle" style="background-color: #6366f1;"></span>
+                            <div>
+                                <p class="text-xs font-medium text-slate-200">Primary Accent</p>
+                                <p class="text-[10px] text-slate-400">Buttons, highlights, badges</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="accentHexInput" value="#6366f1" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200 text-center uppercase focus:outline-none focus:border-indigo-500">
+                            <input type="color" id="accentColorPicker" value="#6366f1" class="w-8 h-8 bg-transparent cursor-pointer rounded overflow-hidden border-0">
+                        </div>
+                    </div>
+
+                    <!-- Main Page Background Tint Picker -->
+                    <div class="flex items-center justify-between p-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-4 h-4 rounded-full border border-slate-700 shrink-0" id="previewBgCircle" style="background-color: #0b0f19;"></span>
+                            <div>
+                                <p class="text-xs font-medium text-slate-200">Main Page Background</p>
+                                <p class="text-[10px] text-slate-400">Body background color</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="bgHexInput" value="#0b0f19" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200 text-center uppercase focus:outline-none focus:border-indigo-500">
+                            <input type="color" id="bgColorPicker" value="#0b0f19" class="w-8 h-8 bg-transparent cursor-pointer rounded overflow-hidden border-0">
+                        </div>
+                    </div>
+
+                    <!-- Header Background Picker -->
+                    <div class="flex items-center justify-between p-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-4 h-4 rounded-full border border-slate-700 shrink-0" id="previewHeaderCircle" style="background-color: #0f172a;"></span>
+                            <div>
+                                <p class="text-xs font-medium text-slate-200">Header / Navbar</p>
+                                <p class="text-[10px] text-slate-400">Top navigation bar background</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="headerHexInput" value="#0f172a" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200 text-center uppercase focus:outline-none focus:border-indigo-500">
+                            <input type="color" id="headerColorPicker" value="#0f172a" class="w-8 h-8 bg-transparent cursor-pointer rounded overflow-hidden border-0">
+                        </div>
+                    </div>
+
+                    <!-- Card Background Picker -->
+                    <div class="flex items-center justify-between p-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-4 h-4 rounded-full border border-slate-700 shrink-0" id="previewCardCircle" style="background-color: #0f172a;"></span>
+                            <div>
+                                <p class="text-xs font-medium text-slate-200">Game Cards</p>
+                                <p class="text-[10px] text-slate-400">Game grid card tile background</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="cardHexInput" value="#0f172a" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200 text-center uppercase focus:outline-none focus:border-indigo-500">
+                            <input type="color" id="cardColorPicker" value="#0f172a" class="w-8 h-8 bg-transparent cursor-pointer rounded overflow-hidden border-0">
+                        </div>
+                    </div>
+
+                    <!-- Modal & Popup Background Picker -->
+                    <div class="flex items-center justify-between p-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-4 h-4 rounded-full border border-slate-700 shrink-0" id="previewModalCircle" style="background-color: #0f172a;"></span>
+                            <div>
+                                <p class="text-xs font-medium text-slate-200">Modals & Popups</p>
+                                <p class="text-[10px] text-slate-400">Player bar, dropdowns, customizer</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="modalHexInput" value="#0f172a" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200 text-center uppercase focus:outline-none focus:border-indigo-500">
+                            <input type="color" id="modalColorPicker" value="#0f172a" class="w-8 h-8 bg-transparent cursor-pointer rounded overflow-hidden border-0">
+                        </div>
+                    </div>
+
+                    <!-- Footer Background Picker -->
+                    <div class="flex items-center justify-between p-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-4 h-4 rounded-full border border-slate-700 shrink-0" id="previewFooterCircle" style="background-color: #070a12;"></span>
+                            <div>
+                                <p class="text-xs font-medium text-slate-200">Footer Layer</p>
+                                <p class="text-[10px] text-slate-400">Bottom footer strip background</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="footerHexInput" value="#070a12" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200 text-center uppercase focus:outline-none focus:border-indigo-500">
+                            <input type="color" id="footerColorPicker" value="#070a12" class="w-8 h-8 bg-transparent cursor-pointer rounded overflow-hidden border-0">
+                        </div>
+                    </div>
+
+                    <!-- Button Background Picker -->
+                    <div class="flex items-center justify-between p-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-4 h-4 rounded-full border border-slate-700 shrink-0" id="previewBtnBgCircle" style="background-color: #1e293b;"></span>
+                            <div>
+                                <p class="text-xs font-medium text-slate-200">Buttons Background</p>
+                                <p class="text-[10px] text-slate-400">Standard & secondary button background</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="btnBgHexInput" value="#1E293B" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200 text-center uppercase focus:outline-none focus:border-indigo-500">
+                            <input type="color" id="btnBgColorPicker" value="#1e293b" class="w-8 h-8 bg-transparent cursor-pointer rounded overflow-hidden border-0">
+                        </div>
+                    </div>
+
+                    <!-- Button Text Color Picker -->
+                    <div class="flex items-center justify-between p-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-4 h-4 rounded-full border border-slate-700 shrink-0" id="previewBtnTextCircle" style="background-color: #f1f5f9;"></span>
+                            <div>
+                                <p class="text-xs font-medium text-slate-200">Buttons Text Color</p>
+                                <p class="text-[10px] text-slate-400">Button label & icon font color</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="btnTextHexInput" value="#F1F5F9" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200 text-center uppercase focus:outline-none focus:border-indigo-500">
+                            <input type="color" id="btnTextColorPicker" value="#f1f5f9" class="w-8 h-8 bg-transparent cursor-pointer rounded overflow-hidden border-0">
+                        </div>
+                    </div>
+
+                    <!-- Search Bar Background Picker -->
+                    <div class="flex items-center justify-between p-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-4 h-4 rounded-full border border-slate-700 shrink-0" id="previewSearchBgCircle" style="background-color: #020617;"></span>
+                            <div>
+                                <p class="text-xs font-medium text-slate-200">Search Bar Background</p>
+                                <p class="text-[10px] text-slate-400">Search input field fill color</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="searchBgHexInput" value="#020617" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200 text-center uppercase focus:outline-none focus:border-indigo-500">
+                            <input type="color" id="searchBgColorPicker" value="#020617" class="w-8 h-8 bg-transparent cursor-pointer rounded overflow-hidden border-0">
+                        </div>
+                    </div>
+
+                    <!-- Search Bar Text Color Picker -->
+                    <div class="flex items-center justify-between p-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-4 h-4 rounded-full border border-slate-700 shrink-0" id="previewSearchTextCircle" style="background-color: #f1f5f9;"></span>
+                            <div>
+                                <p class="text-xs font-medium text-slate-200">Search Bar Text</p>
+                                <p class="text-[10px] text-slate-400">Search input text & cursor color</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="searchTextHexInput" value="#F1F5F9" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200 text-center uppercase focus:outline-none focus:border-indigo-500">
+                            <input type="color" id="searchTextColorPicker" value="#f1f5f9" class="w-8 h-8 bg-transparent cursor-pointer rounded overflow-hidden border-0">
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Live Card Preview -->
+                <div class="border-t border-slate-800/80 pt-4">
+                    <label class="block text-xs font-semibold text-slate-400 mb-2">Live Element Preview</label>
+                    <div class="p-3.5 site-card-bg border border-slate-800 rounded-xl space-y-3">
+                        <!-- Search Bar Sample -->
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" value="Sample Search Input..." readonly class="w-full site-search-bg border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs focus:outline-none cursor-default">
+                        </div>
+                        
+                        <!-- Card & Button Sample -->
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-lg dynamic-gradient flex items-center justify-center text-white text-xs shadow-md">
+                                    <i class="fa-solid fa-gamepad"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-white">Sample Game Card</h4>
+                                    <span class="text-[10px] dynamic-accent-text font-medium">Custom button & search previews</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button class="px-3 py-1.5 text-xs font-medium site-button-bg rounded-lg border border-slate-700/50 shadow-sm cursor-pointer">
+                                    Option
+                                </button>
+                                <button class="px-3 py-1.5 text-xs font-semibold text-white dynamic-accent-bg dynamic-accent-hover rounded-lg transition shadow-sm cursor-pointer">
+                                    Play
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Modal Footer Controls -->
+            <div class="px-5 py-3.5 border-t border-slate-800 flex items-center justify-between">
+                <button id="resetThemeBtn" class="text-xs text-slate-400 hover:text-slate-200 font-medium px-3 py-1.5 rounded-lg hover:bg-slate-800/80 transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-rotate-left"></i> Reset Defaults
+                </button>
+                <div class="flex items-center gap-2">
+                    <button id="applyThemeBtn" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg transition cursor-pointer">
+                        Done
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 border border-slate-700 text-slate-200 text-xs font-medium px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5">
+            <i class="fa-solid fa-circle-info text-indigo-400 dynamic-accent-text text-sm"></i>
+            <span id="toastMsg">Notification message</span>
+        </div>
+    </div>
+
+    <script>
+        // HARDCODED GAMES DATASET
+        const HARDCODED_GAMES = [
+            { id: 'activity-rate', title: 'Rate games', description: 'Let us know what games you like and dislike.', category: 'Activity', url: 'https://docs.google.com/forms/d/e/1FAIpQLSeK8b1Rw187qfwDoeU6rtBYzJ3c5f5h4o1GMlNrhKDMEodpfA/viewform?usp=header', image: './img/rate.png' },
+            { id: 'game-brick', title: 'Brick', description: 'Throw bricks at bricked tablets.', category: 'Arcade', url: './html/brick/index.html?x=1', image: './img/brick.png' },
+            { id: 'game-brickplus', title: 'Brick Plus', description: 'Throw bricks at bricked tablets. PLUS.', category: 'Arcade', url: './html/brickplus/index.html?x=1', image: './img/brickplus.png' },
+            { id: 'game-bp', title: 'Bad Piggies', description: 'Build contraptions to get to the end.', category: 'Puzzle', url: './html/bp/index.html', image: './img/bp.webp' },
+            { id: 'game-ctr', title: 'Cut The Rope', description: 'Cut some ropes and feed Om Nom candy!', category: 'Puzzle', url: './html/scratchget/index.html?id=1375829853', image: './img/ctr.png' },
+            { id: 'game-sm', title: 'Slice Master', description: 'Become the master of slicing.', category: 'Casual', url: './html/sm/index.html', image: './img/sm.png' },
+            { id: 'game-fb', title: 'Flappy Bird', description: 'Flap! Flap! Flap thru pipes!', category: 'Arcade', url: './html/scratchget/index.html?id=1376043784', image: './img/fb.jpg' },
+            { id: 'game-bb2', title: 'Block Blast', description: 'Place blocks and match to edges.', category: 'Puzzle', url: './html/scratchget/index.html?id=1109852074', image: './img/bb.webp' },
+            { id: 'game-dd4', title: 'Droistroy 4', description: 'Wreck Android 4. But not with malware!', category: 'Arcade', url: './html/dd4/index.html?x=1', image: './img/dd4.png' },
+            { id: 'game-abswf', title: 'Angry Birds', description: 'Fling birds at pigs. Simple.', category: 'Puzzle', url: './html/ab/index.html', image: './img/ab.webp' },
+            { id: 'game-cc1', title: 'Cookie Clicker', description: 'The official Cookie Clicker game.', category: 'Casual', url: './html/duckget/index.html#/class/cookie-clicker', image: './img/cc1.webp' },
+            { id: 'game-gd', title: 'Geometry Dash', description: 'Dash thru obstacles, but do not hit them!', category: 'Action', url: './html/gd/index.html?no-vc', image: './img/gd.png' },
+            { id: 'game-gd2', title: 'Geometry Dash', description: 'Try this Scratch one if the other doesnt work.', category: 'Action', url: './html/scratchget/index.html?id=142106986&no-sc', image: './img/gds.png' },
+            { id: 'game-db', title: 'Drift Boss', description: 'Drift, drift!', category: 'Driving', url: './html/duckget/index.html#/class/drift-boss', image: './img/db.webp' },
+            { id: 'game-r1', title: 'Run 1', description: 'RUN and JUMP!', category: 'Action', url: './html/r1/index.html', image: './img/run.png' },
+            { id: 'game-r2', title: 'Run 2', description: 'RUN and JUMP!', category: 'Action', url: './html/r2/index.html', image: './img/r2.png' },
+            { id: 'game-r3', title: 'Run 3', description: 'RUN and JUMP!', category: 'Action', url: './html/duckget/index.html#/class/run-3', image: './img/r3.png' },
+            { id: 'game-slope', title: 'Slope', description: 'Dash down thru stuff.', category: 'Driving', url: './html/slope/index.html', image: './img/slope.png' },
+            { id: 'game-bb1', title: 'Basket Bros', description: 'He shoots! HE SCORES!', category: 'Sports', url: './html/bb/index.html', image: './img/bb.png' },
+            { id: 'game-fob', title: 'Football Bros', description: 'Play some FOOTBALL!', category: 'Sports', url: './html/fob/index.html', image: './img/fob.png' },
+            { id: 'game-baseb', title: 'Baseball Bros', description: 'Play some BASEBALL!', category: 'Sports', url: './html/baseb/index.html', image: './img/baseb.png' },
+            { id: 'game-tif', title: 'Tiny Fishing', description: 'Fish and fish for fun.', category: 'Casual', url: './html/tif/index.html', image: './img/tif.png' },
+            { id: 'game-ach', title: 'Chess AI', description: 'Play the board game Chess.', category: 'Puzzle', url: './html/scratchget/index.html?id=148769358', image: './img/chess.jpg' },
+            { id: 'game-blo', title: 'Bloxorz', description: 'Get the block thru the hole in many moves.', category: 'Puzzle', url: './html/blo/index.html', image: './img/blo.png' },
+            { id: 'game-gs', title: 'Snake', description: 'Move around and eat all the apples.', category: 'Puzzle', url: './html/scratchget/index.html?id=1370184885', image: './img/gs.png' },
+            { id: 'game-smb', title: 'Mario Bros', description: 'No description made yet.', category: 'Arcade', url: './html/scratchget/index.html?id=196684240&smb', image: './img/smb.ico' },
+        ];
+
+        // COLOR THEME PRESETS DEFINITION (Extended with all elements including buttons and search bar)
+        const COLOR_PRESETS = [
+            { id: 'indigo', name: 'Indigo (Default)', accent: '#6366f1', hover: '#4f46e5', bg: '#0b0f19', header: '#0f172a', card: '#0f172a', modal: '#0f172a', footer: '#070a12', btnBg: '#1e293b', btnText: '#f1f5f9', searchBg: '#020617', searchText: '#f1f5f9' },
+            { id: 'emerald', name: 'Emerald', accent: '#10b981', hover: '#059669', bg: '#061a14', header: '#0a2920', card: '#0a2920', modal: '#0a2920', footer: '#04120e', btnBg: '#0f382c', btnText: '#ecfdf5', searchBg: '#041812', searchText: '#ecfdf5' },
+            { id: 'ruby', name: 'Crimson', accent: '#f43f5e', hover: '#e11d48', bg: '#18070a', header: '#260b10', card: '#260b10', modal: '#260b10', footer: '#100406', btnBg: '#3b1219', btnText: '#fff1f2', searchBg: '#1a0609', searchText: '#fff1f2' },
+            { id: 'amber', name: 'Cyber Amber', accent: '#f59e0b', hover: '#d97706', bg: '#171004', header: '#261a06', card: '#261a06', modal: '#261a06', footer: '#0f0a02', btnBg: '#3b280a', btnText: '#fffbeb', searchBg: '#1a1002', searchText: '#fffbeb' },
+            { id: 'cyan', name: 'Neon Cyan', accent: '#06b6d4', hover: '#0891b2', bg: '#05181c', header: '#09272e', card: '#09272e', modal: '#09272e', footer: '#031013', btnBg: '#0e3a45', btnText: '#ecfeff', searchBg: '#03171c', searchText: '#ecfeff' },
+            { id: 'purple', name: 'Amethyst', accent: '#a855f7', hover: '#9333ea', bg: '#12081c', header: '#1d0d2e', card: '#1d0d2e', modal: '#1d0d2e', footer: '#0b0512', btnBg: '#2c1445', btnText: '#faf5ff', searchBg: '#12071e', searchText: '#faf5ff' },
+            { id: 'pink', name: 'Hot Pink', accent: '#ec4899', hover: '#db2777', bg: '#1c0814', header: '#2d0d20', card: '#2d0d20', modal: '#2d0d20', footer: '#12050d', btnBg: '#42132f', btnText: '#fdf2f8', searchBg: '#190612', searchText: '#fdf2f8' },
+            { id: 'dark', name: 'OLED Black', accent: '#64748b', hover: '#475569', bg: '#000000', header: '#09090b', card: '#09090b', modal: '#09090b', footer: '#000000', btnBg: '#18181b', btnText: '#f4f4f5', searchBg: '#09090b', searchText: '#f4f4f5' }
+        ];
+
+        const LOCAL_STORAGE_FAVS_KEY = 'gplay_favorites_v1';
+        const LOCAL_STORAGE_THEME_KEY = 'gplay_custom_theme_v3';
+
+        // DEFAULT THEME CONFIG
+        const DEFAULT_THEME = {
+            accent: '#6366f1',
+            hover: '#4f46e5',
+            bg: '#0b0f19',
+            header: '#0f172a',
+            card: '#0f172a',
+            modal: '#0f172a',
+            footer: '#070a12',
+            btnBg: '#1e293b',
+            btnText: '#f1f5f9',
+            searchBg: '#020617',
+            searchText: '#f1f5f9'
+        };
+
+        // Current Theme State
+        let currentTheme = { ...DEFAULT_THEME };
+
+        function getSavedFavoriteIds() {
+            try {
+                const stored = localStorage.getItem(LOCAL_STORAGE_FAVS_KEY);
+                return stored ? JSON.parse(stored) : [];
+            } catch (err) {
+                console.warn('LocalStorage access restricted or unavailable:', err);
+                return [];
+            }
+        }
+
+        function saveFavoriteIds(favIds) {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_FAVS_KEY, JSON.stringify(favIds));
+            } catch (err) {
+                console.warn('Could not save favorites to localStorage:', err);
+            }
+        }
+
+        function loadSavedTheme() {
+            try {
+                const storedTheme = localStorage.getItem(LOCAL_STORAGE_THEME_KEY);
+                if (storedTheme) {
+                    const parsed = JSON.parse(storedTheme);
+                    currentTheme = { ...DEFAULT_THEME, ...parsed };
+                }
+            } catch (err) {
+                console.warn('Could not load theme from localStorage:', err);
+            }
+            applyTheme(currentTheme, false);
+        }
+
+        function saveTheme(themeObj) {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_THEME_KEY, JSON.stringify(themeObj));
+            } catch (err) {
+                console.warn('Could not save theme to localStorage:', err);
+            }
+        }
+
+        // Convert Hex to lighter tint for text highlights
+        function adjustColorBrightness(hex, percent) {
+            const num = parseInt(hex.replace('#',''), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = (num >> 16) + amt;
+            const G = (num >> 8 & 0x00FF) + amt;
+            const B = (num & 0x0000FF) + amt;
+            return '#' + (0x1000000 + (R<255?R<1?0:R:255)*0x10000 + (G<255?G<1?0:G:255)*0x100 + (B<255?B<1?0:B:255)).toString(16).slice(1);
+        }
+
+        function hexToRgba(hex, alpha) {
+            const c = hex.replace('#', '');
+            const bigint = parseInt(c, 16);
+            const r = (bigint >> 16) & 255;
+            const g = (bigint >> 8) & 255;
+            const b = bigint & 255;
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        // Dynamic theme applicator engine
+        function applyTheme(themeObj, save = true) {
+            currentTheme = { ...themeObj };
+            const root = document.documentElement;
+
+            const accent = currentTheme.accent || DEFAULT_THEME.accent;
+            const hover = currentTheme.hover || adjustColorBrightness(accent, -15);
+            const light = adjustColorBrightness(accent, 25);
+            const bg = currentTheme.bg || DEFAULT_THEME.bg;
+            const headerBg = currentTheme.header || DEFAULT_THEME.header;
+            const cardBg = currentTheme.card || DEFAULT_THEME.card;
+            const modalBg = currentTheme.modal || DEFAULT_THEME.modal;
+            const footerBg = currentTheme.footer || DEFAULT_THEME.footer;
+            const btnBg = currentTheme.btnBg || DEFAULT_THEME.btnBg;
+            const btnText = currentTheme.btnText || DEFAULT_THEME.btnText;
+            const searchBg = currentTheme.searchBg || DEFAULT_THEME.searchBg;
+            const searchText = currentTheme.searchText || DEFAULT_THEME.searchText;
+
+            root.style.setProperty('--color-accent', accent);
+            root.style.setProperty('--color-accent-hover', hover);
+            root.style.setProperty('--color-accent-light', light);
+            root.style.setProperty('--color-accent-glow', hexToRgba(accent, 0.35));
+            root.style.setProperty('--color-accent-subtle', hexToRgba(accent, 0.15));
+            root.style.setProperty('--color-bg', bg);
+            root.style.setProperty('--color-header-bg', headerBg);
+            root.style.setProperty('--color-card-bg', cardBg);
+            root.style.setProperty('--color-modal-bg', modalBg);
+            root.style.setProperty('--color-footer-bg', footerBg);
+            root.style.setProperty('--color-button-bg', btnBg);
+            root.style.setProperty('--color-button-text', btnText);
+            root.style.setProperty('--color-search-bg', searchBg);
+            root.style.setProperty('--color-search-text', searchText);
+
+            document.body.style.backgroundColor = bg;
+
+            // Sync color picker UI inputs
+            syncPickerUI('accentColorPicker', 'accentHexInput', 'previewAccentCircle', accent);
+            syncPickerUI('bgColorPicker', 'bgHexInput', 'previewBgCircle', bg);
+            syncPickerUI('headerColorPicker', 'headerHexInput', 'previewHeaderCircle', headerBg);
+            syncPickerUI('cardColorPicker', 'cardHexInput', 'previewCardCircle', cardBg);
+            syncPickerUI('modalColorPicker', 'modalHexInput', 'previewModalCircle', modalBg);
+            syncPickerUI('footerColorPicker', 'footerHexInput', 'previewFooterCircle', footerBg);
+            syncPickerUI('btnBgColorPicker', 'btnBgHexInput', 'previewBtnBgCircle', btnBg);
+            syncPickerUI('btnTextColorPicker', 'btnTextHexInput', 'previewBtnTextCircle', btnText);
+            syncPickerUI('searchBgColorPicker', 'searchBgHexInput', 'previewSearchBgCircle', searchBg);
+            syncPickerUI('searchTextColorPicker', 'searchTextHexInput', 'previewSearchTextCircle', searchText);
+
+            if (save) {
+                saveTheme(currentTheme);
+            }
+        }
+
+        function syncPickerUI(pickerId, hexId, circleId, hexVal) {
+            const picker = document.getElementById(pickerId);
+            const hexInput = document.getElementById(hexId);
+            const circle = document.getElementById(circleId);
+
+            if (picker) picker.value = hexVal;
+            if (hexInput) hexInput.value = hexVal.toUpperCase();
+            if (circle) circle.style.backgroundColor = hexVal;
+        }
+
+        // Initialize games state with persistent favorite statuses
+        const savedFavIds = getSavedFavoriteIds();
+        let gamesList = HARDCODED_GAMES.map(game => ({
+            ...game,
+            isFavorite: savedFavIds.includes(game.id)
+        }));
+
+        let searchQuery = '';
+        let activeGameId = null;
+
+        // DOM Element References
+        let DOM = {};
+
+        window.addEventListener('DOMContentLoaded', () => {
+            DOM = {
+                gamesGrid: document.getElementById('gamesGrid'),
+                emptyState: document.getElementById('emptyState'),
+                gameCount: document.getElementById('gameCount'),
+                favCount: document.getElementById('favCount'),
+                searchInput: document.getElementById('searchInput'),
+                mobileSearchInput: document.getElementById('mobileSearchInput'),
+                gamePlayerModal: document.getElementById('gamePlayerModal'),
+                gameIframe: document.getElementById('gameIframe'),
+                iframeLoader: document.getElementById('iframeLoader'),
+                iframeWrapper: document.getElementById('iframeWrapper'),
+                activeGameTitle: document.getElementById('activeGameTitle'),
+                closeGameBtn: document.getElementById('closeGameBtn'),
+                reloadGameBtn: document.getElementById('reloadGameBtn'),
+                fullscreenGameBtn: document.getElementById('fullscreenGameBtn'),
+                toast: document.getElementById('toast'),
+                toastMsg: document.getElementById('toastMsg'),
+                suggestToggleBtn: document.getElementById('suggestToggleBtn'),
+                suggestDropdown: document.getElementById('suggestDropdown'),
+                suggestChevron: document.getElementById('suggestChevron'),
+                closeSuggestBtn: document.getElementById('closeSuggestBtn'),
+                // Color Picker DOM elements
+                colorPickerModal: document.getElementById('colorPickerModal'),
+                closeColorPickerBtn: document.getElementById('closeColorPickerBtn'),
+                resetThemeBtn: document.getElementById('resetThemeBtn'),
+                applyThemeBtn: document.getElementById('applyThemeBtn'),
+                presetsContainer: document.getElementById('presetsContainer')
+            };
+
+            loadSavedTheme();
+            setupPresetsUI();
+            setupEventListeners();
+            setupColorPickerHandlers();
+            renderGames();
+        });
+
+        function setupPresetsUI() {
+            if (!DOM.presetsContainer) return;
+            DOM.presetsContainer.innerHTML = '';
+
+            COLOR_PRESETS.forEach(preset => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'preset-chip p-2 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-slate-700 flex flex-col items-center justify-center gap-1.5 cursor-pointer';
+                btn.onclick = () => {
+                    applyTheme({
+                        accent: preset.accent,
+                        hover: preset.hover,
+                        bg: preset.bg,
+                        header: preset.header,
+                        card: preset.card,
+                        modal: preset.modal,
+                        footer: preset.footer,
+                        btnBg: preset.btnBg,
+                        btnText: preset.btnText,
+                        searchBg: preset.searchBg,
+                        searchText: preset.searchText
+                    }, true);
+                    showToast(`Applied preset: ${preset.name}`);
+                };
+
+                btn.innerHTML = `
+                    <div class="w-6 h-6 rounded-full flex items-center justify-center shadow-md border border-slate-700/50" style="background-color: ${preset.accent}">
+                        <div class="w-2.5 h-2.5 rounded-full" style="background-color: ${preset.bg}"></div>
+                    </div>
+                    <span class="text-[10px] font-medium text-slate-300 truncate w-full text-center">${preset.name}</span>
+                `;
+                DOM.presetsContainer.appendChild(btn);
+            });
+        }
+
+        function renderGames() {
+            if (!DOM.gamesGrid) return;
+            DOM.gamesGrid.innerHTML = '';
+
+            // Filter based on search query
+            let filtered = gamesList.filter(game => {
+                const query = searchQuery.toLowerCase().trim();
+                const matchesTitle = game.title && game.title.toLowerCase().includes(query);
+                const matchesDesc = game.description && game.description.toLowerCase().includes(query);
+                return matchesTitle || matchesDesc;
+            });
+
+            // SORTING: Place favorited games FIRST at the top
+            filtered.sort((a, b) => {
+                if (a.isFavorite === b.isFavorite) return 0;
+                return a.isFavorite ? -1 : 1;
+            });
+
+            // Update counter badges
+            const totalFavs = gamesList.filter(g => g.isFavorite).length;
+            if (DOM.gameCount) DOM.gameCount.textContent = filtered.length;
+            if (DOM.favCount) DOM.favCount.textContent = totalFavs;
+
+            if (filtered.length === 0) {
+                if (DOM.emptyState) {
+                    DOM.emptyState.classList.remove('hidden');
+                    DOM.emptyState.classList.add('flex');
+                }
+            } else {
+                if (DOM.emptyState) {
+                    DOM.emptyState.classList.add('hidden');
+                    DOM.emptyState.classList.remove('flex');
+                }
+
+                filtered.forEach(game => {
+                    const card = document.createElement('div');
+                    card.className = `group relative site-card-bg border ${
+                        game.isFavorite ? 'border-amber-500/40 shadow-lg shadow-amber-500/5' : 'border-slate-800'
+                    } rounded-2xl overflow-hidden hover:border-slate-700 hover:shadow-xl transition-all duration-300 flex flex-col`;
+                    
+                    card.innerHTML = `
+                        <!-- Card Thumbnail -->
+                        <div class="relative w-full aspect-square bg-slate-950 overflow-hidden">
+                            <img src="${game.image}" alt="${game.title}" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                 onerror="this.src='https://placehold.co/600x400/0f172a/94a3b8?text=No+Preview'">
+
+                            <!-- Favorite Badge / Top Pin -->
+                            ${game.isFavorite ? `
+                                <div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-amber-500/90 text-slate-950 text-[10px] font-bold tracking-wider uppercase backdrop-blur-md flex items-center gap-1 shadow-md">
+                                    <i class="fa-solid fa-star text-[9px]"></i> Fav
+                                </div>
+                            ` : ''}
+
+                            <!-- Play Overlay Button -->
+                            <button onclick="openGame('${game.id}')" 
+                                    class="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 backdrop-blur-[2px] transition-opacity duration-300 flex items-center justify-center cursor-pointer">
+                                <div class="w-12 h-12 rounded-full text-white flex items-center justify-center text-lg shadow-lg transform group-hover:scale-110 transition-transform dynamic-accent-bg dynamic-accent-glow">
+                                    <i class="fa-solid fa-play ml-1"></i>
+                                </div>
+                            </button>
+
+                            <!-- Favorite Toggle Button -->
+                            <button onclick="toggleFavorite(event, '${game.id}')" 
+                                    title="${game.isFavorite ? 'Remove from favorites' : 'Add to favorites'}"
+                                    class="absolute top-2.5 right-2.5 w-8 h-8 rounded-xl ${
+                                        game.isFavorite 
+                                            ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-lg shadow-amber-500/30' 
+                                            : 'bg-slate-950/70 text-slate-400 border-slate-800 hover:text-white hover:bg-slate-900'
+                                    } border backdrop-blur-md flex items-center justify-center transition-all cursor-pointer z-10">
+                                <i class="fa-solid fa-star text-xs"></i>
+                            </button>
+                        </div>
+
+                        <!-- Card Body Details -->
+                        <div class="p-3.5 sm:p-4 flex flex-col justify-between flex-1 gap-3">
+                            <div>
+                                <h3 class="font-bold text-slate-100 text-sm sm:text-base group-hover:text-white transition-colors line-clamp-1">${game.title}</h3>
+                                <p class="text-xs text-slate-400 mt-1 line-clamp-2 leading-relaxed">${game.description || 'No description available.'}</p>
+                            </div>
+
+                            <div class="pt-2 border-t border-slate-800/80">
+                                <button onclick="openGame('${game.id}')" class="w-full site-button-bg hover:opacity-90 hover:text-white text-xs font-semibold py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-slate-700/50">
+                                    <i class="fa-solid fa-gamepad"></i> Play Game
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    DOM.gamesGrid.appendChild(card);
+                });
+            }
+        }
+
+        function toggleFavorite(e, id) {
+            e.stopPropagation();
+            const game = gamesList.find(g => g.id === id);
+            
+            if (game) {
+                game.isFavorite = !game.isFavorite;
+                
+                const updatedFavIds = gamesList.filter(g => g.isFavorite).map(g => g.id);
+                saveFavoriteIds(updatedFavIds);
+
+                renderGames();
+                showToast(game.isFavorite ? `Added "${game.title}" to Favorites` : `Removed "${game.title}" from Favorites`);
+            }
+        }
+
+        function openGame(id) {
+            const game = gamesList.find(g => g.id === id);
+            if (!game || !DOM.gamePlayerModal) return;
+
+            activeGameId = game.id;
+            if (DOM.activeGameTitle) DOM.activeGameTitle.textContent = game.title;
+
+            if (DOM.iframeLoader) {
+                DOM.iframeLoader.classList.remove('hidden');
+                DOM.iframeLoader.classList.add('flex');
+            }
+
+            if (DOM.gameIframe) {
+                DOM.gameIframe.src = game.url;
+                DOM.gameIframe.onload = () => {
+                    if (DOM.iframeLoader) {
+                        DOM.iframeLoader.classList.add('hidden');
+                        DOM.iframeLoader.classList.remove('flex');
+                    }
+                };
+            }
+
+            DOM.gamePlayerModal.classList.remove('hidden');
+            DOM.gamePlayerModal.classList.add('flex', 'modal-animate-in');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeGame() {
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            }
+
+            if (DOM.gamePlayerModal) {
+                DOM.gamePlayerModal.classList.add('hidden');
+                DOM.gamePlayerModal.classList.remove('flex', 'modal-animate-in');
+            }
+            if (DOM.gameIframe) {
+                DOM.gameIframe.src = 'about:blank';
+            }
+            activeGameId = null;
+            document.body.style.overflow = '';
+        }
+
+        function reloadGame() {
+            if (!activeGameId || !DOM.gameIframe) return;
+            if (DOM.iframeLoader) {
+                DOM.iframeLoader.classList.remove('hidden');
+                DOM.iframeLoader.classList.add('flex');
+            }
+            DOM.gameIframe.src = DOM.gameIframe.src;
+            showToast('Reloading game frame...');
+        }
+
+        function toggleFullscreen() {
+            if (!DOM.iframeWrapper) return;
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                if (DOM.iframeWrapper.requestFullscreen) {
+                    DOM.iframeWrapper.requestFullscreen();
+                } else if (DOM.iframeWrapper.webkitRequestFullscreen) {
+                    DOM.iframeWrapper.webkitRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            }
+        }
+
+        document.addEventListener('fullscreenchange', handleFullscreenUI);
+        document.addEventListener('webkitfullscreenchange', handleFullscreenUI);
+
+        function handleFullscreenUI() {
+            const isFS = !!(document.fullscreenElement || document.webkitFullscreenElement);
+            const icon = document.getElementById('fullscreenIcon');
+            const text = document.getElementById('fullscreenText');
+
+            if (icon && text) {
+                if (isFS) {
+                    icon.className = 'fa-solid fa-compress';
+                    text.textContent = 'Exit Fullscreen';
+                } else {
+                    icon.className = 'fa-solid fa-expand';
+                    text.textContent = 'Fullscreen';
+                }
+            }
+        }
+
+        function bindColorPickerInput(pickerId, hexId, keyName) {
+            const picker = document.getElementById(pickerId);
+            const hexInput = document.getElementById(hexId);
+
+            if (!picker || !hexInput) return;
+
+            picker.addEventListener('input', (e) => {
+                const val = e.target.value;
+                hexInput.value = val.toUpperCase();
+                const newTheme = { ...currentTheme, [keyName]: val };
+                if (keyName === 'accent') {
+                    newTheme.hover = adjustColorBrightness(val, -15);
+                }
+                applyTheme(newTheme, true);
+            });
+
+            hexInput.addEventListener('change', (e) => {
+                let val = e.target.value.trim();
+                if (!val.startsWith('#')) val = '#' + val;
+                if (/^#([0-9A-F]{3}){1,2}$/i.test(val)) {
+                    picker.value = val;
+                    const newTheme = { ...currentTheme, [keyName]: val };
+                    if (keyName === 'accent') {
+                        newTheme.hover = adjustColorBrightness(val, -15);
+                    }
+                    applyTheme(newTheme, true);
+                }
+            });
+        }
+
+        function setupColorPickerHandlers() {
+            // Secret keyboard trigger for '~' key
+            window.addEventListener('keydown', (e) => {
+                if (e.key === '~' || (e.key === '`' && e.shiftKey) || (e.code === 'Backquote' && e.shiftKey)) {
+                    const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+                    if (activeTag === 'input' || activeTag === 'textarea') {
+                        e.preventDefault();
+                    }
+                    toggleColorPickerModal();
+                }
+            });
+
+            if (DOM.closeColorPickerBtn) {
+                DOM.closeColorPickerBtn.addEventListener('click', closeColorPickerModal);
+            }
+
+            if (DOM.applyThemeBtn) {
+                DOM.applyThemeBtn.addEventListener('click', () => {
+                    closeColorPickerModal();
+                    showToast('Custom theme saved!');
+                });
+            }
+
+            if (DOM.resetThemeBtn) {
+                DOM.resetThemeBtn.addEventListener('click', () => {
+                    applyTheme(DEFAULT_THEME, true);
+                    showToast('Reset theme to default Indigo');
+                });
+            }
+
+            // Realtime Color Pickers for all surface background layers & interactive elements
+            bindColorPickerInput('accentColorPicker', 'accentHexInput', 'accent');
+            bindColorPickerInput('bgColorPicker', 'bgHexInput', 'bg');
+            bindColorPickerInput('headerColorPicker', 'headerHexInput', 'header');
+            bindColorPickerInput('cardColorPicker', 'cardHexInput', 'card');
+            bindColorPickerInput('modalColorPicker', 'modalHexInput', 'modal');
+            bindColorPickerInput('footerColorPicker', 'footerHexInput', 'footer');
+            bindColorPickerInput('btnBgColorPicker', 'btnBgHexInput', 'btnBg');
+            bindColorPickerInput('btnTextColorPicker', 'btnTextHexInput', 'btnText');
+            bindColorPickerInput('searchBgColorPicker', 'searchBgHexInput', 'searchBg');
+            bindColorPickerInput('searchTextColorPicker', 'searchTextHexInput', 'searchText');
+        }
+
+        function toggleColorPickerModal() {
+            if (!DOM.colorPickerModal) return;
+            const isHidden = DOM.colorPickerModal.classList.contains('hidden');
+            if (isHidden) {
+                openColorPickerModal();
+            } else {
+                closeColorPickerModal();
+            }
+        }
+
+        function openColorPickerModal() {
+            if (!DOM.colorPickerModal) return;
+            DOM.colorPickerModal.classList.remove('hidden');
+            DOM.colorPickerModal.classList.add('flex');
+            showToast('Opened Color Customizer');
+        }
+
+        function closeColorPickerModal() {
+            if (!DOM.colorPickerModal) return;
+            DOM.colorPickerModal.classList.add('hidden');
+            DOM.colorPickerModal.classList.remove('flex');
+        }
+
+        function setupEventListeners() {
+            const handleSearch = (e) => {
+                searchQuery = e.target.value;
+                renderGames();
+            };
+
+            if (DOM.searchInput) DOM.searchInput.addEventListener('input', handleSearch);
+            if (DOM.mobileSearchInput) DOM.mobileSearchInput.addEventListener('input', handleSearch);
+
+            if (DOM.closeGameBtn) DOM.closeGameBtn.addEventListener('click', closeGame);
+            if (DOM.reloadGameBtn) DOM.reloadGameBtn.addEventListener('click', reloadGame);
+            if (DOM.fullscreenGameBtn) DOM.fullscreenGameBtn.addEventListener('click', toggleFullscreen);
+
+            // Suggest Game Dropdown handlers
+            if (DOM.suggestToggleBtn && DOM.suggestDropdown) {
+                DOM.suggestToggleBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isHidden = DOM.suggestDropdown.classList.contains('hidden');
+                    if (isHidden) {
+                        openSuggestMenu();
+                    } else {
+                        closeSuggestMenu();
+                    }
+                });
+
+                if (DOM.closeSuggestBtn) {
+                    DOM.closeSuggestBtn.addEventListener('click', closeSuggestMenu);
+                }
+
+                document.addEventListener('click', (e) => {
+                    if (DOM.suggestDropdown && !DOM.suggestDropdown.contains(e.target) && !DOM.suggestToggleBtn.contains(e.target)) {
+                        closeSuggestMenu();
+                    }
+                });
+            }
+
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (DOM.colorPickerModal && !DOM.colorPickerModal.classList.contains('hidden')) {
+                        closeColorPickerModal();
+                        return;
+                    }
+                    if (DOM.suggestDropdown && !DOM.suggestDropdown.classList.contains('hidden')) {
+                        closeSuggestMenu();
+                    }
+                    if (DOM.gamePlayerModal && !DOM.gamePlayerModal.classList.contains('hidden')) {
+                        closeGame();
+                    }
+                }
+            });
+        }
+
+        function openSuggestMenu() {
+            if (!DOM.suggestDropdown) return;
+            DOM.suggestDropdown.classList.remove('hidden');
+            DOM.suggestDropdown.classList.add('flex');
+            if (DOM.suggestChevron) DOM.suggestChevron.classList.add('rotate-180');
+        }
+
+        function closeSuggestMenu() {
+            if (!DOM.suggestDropdown) return;
+            DOM.suggestDropdown.classList.add('hidden');
+            DOM.suggestDropdown.classList.remove('flex');
+            if (DOM.suggestChevron) DOM.suggestChevron.classList.remove('rotate-180');
+        }
+
+        function showToast(msg) {
+            if (!DOM.toast || !DOM.toastMsg) return;
+            DOM.toastMsg.textContent = msg;
+
+            DOM.toast.classList.remove('translate-y-20', 'opacity-0');
+            DOM.toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                if (DOM.toast) {
+                    DOM.toast.classList.remove('translate-y-0', 'opacity-100');
+                    DOM.toast.classList.add('translate-y-20', 'opacity-0');
+                }
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

@@ -1,861 +1,731 @@
 <!DOCTYPE html>
-<html lang="en" class="dark h-full">
+<html lang="en" class="h-full">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>gplay &bull; school-safe games</title>
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
+    
+    <!-- Material Design Icons (MD1 Standard Icon Set) -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    
+    <!-- Google Fonts: Roboto -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Condensed:wght@700&display=swap" rel="stylesheet">
+
+    <!-- Sticky Warning Banner CSS for Games -->
+    <link rel="stylesheet" href="./stickyBanner.css">
+
+    <script>
+        (function () {
+            var STORAGE_KEY = 'gplay_theme_mode_v1';
+            var saved = null;
+            try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+            var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            var isDark = saved ? saved === 'dark' : prefersDark;
+            document.documentElement.classList.toggle('dark', isDark);
+        })();
+    </script>
+
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['Roboto', 'sans-serif'],
+                        display: ['"Roboto Condensed"', 'sans-serif'],
                     }
                 }
             }
         }
     </script>
-    
+
     <style>
         :root {
-            --color-accent: #6366f1;
-            --color-accent-hover: #4f46e5;
-            --color-accent-light: #818cf8;
-            --color-accent-glow: rgba(99, 102, 241, 0.25);
-            --color-accent-subtle: rgba(99, 102, 241, 0.15);
-            --color-bg: #0b0f19;
-            --color-header-bg: #0f172a;
-            --color-card-bg: #0f172a;
-            --color-modal-bg: #0f172a;
-            --color-footer-bg: #070a12;
-            --color-button-bg: #1e293b;
-            --color-button-text: #f1f5f9;
-            --color-search-bg: #020617;
-            --color-search-text: #f1f5f9;
+            --md-bg: #FAFAFA;
+            --md-surface-alt: #EEEEEE;
+            --md-text: #212121;
+            --md-text-secondary: #5F6368;
+            --md-text-faint: #9AA0A6;
+            --md-border: #E0E0E0;
+            --md-border-strong: #BDBDBD;
+            --md-scrim: rgba(33, 33, 33, 0.5);
+            --md-shadow-1: 0 1px 3px rgba(0,0,0,0.14), 0 1px 2px rgba(0,0,0,0.10);
+            --md-shadow-2: 0 3px 6px rgba(0,0,0,0.16), 0 2px 4px rgba(0,0,0,0.12);
+            --md-shadow-4: 0 10px 20px rgba(0,0,0,0.16), 0 4px 8px rgba(0,0,0,0.10);
+
+            --md-bar-bg: #3F51B5;
+            --md-bar-text: #FFFFFF;
+            --md-bar-text-secondary: rgba(255, 255, 255, 0.75);
+            --md-bar-field-bg: rgba(255, 255, 255, 0.15);
+            --md-bar-field-bg-hover: rgba(255, 255, 255, 0.22);
+            --md-bar-border: rgba(255, 255, 255, 0.25);
+
+            --color-accent: #3F51B5;
+            --color-accent-hover: #303F9F;
+            --color-accent-light: #5C6BC0;
+            --color-accent-glow: rgba(63, 81, 181, 0.25);
+            --color-accent-subtle: rgba(63, 81, 181, 0.10);
+            --color-bg: #FAFAFA;
+            --color-card-bg: #FFFFFF;
+            --color-modal-bg: #FFFFFF;
+            --color-footer-bg: #FFFFFF;
+            --color-button-bg: #EEEEEE;
+            --color-button-text: #212121;
+            --color-search-bg: #EEEEEE;
+            --color-search-text: #212121;
+        }
+
+        html.dark {
+            --md-bg: #121212;
+            --md-surface-alt: #2A2A2A;
+            --md-text: #EDEDED;
+            --md-text-secondary: #ABABAB;
+            --md-text-faint: #7A7A7A;
+            --md-border: #2E2E2E;
+            --md-border-strong: #3F3F3F;
+            --md-scrim: rgba(0, 0, 0, 0.7);
+            --md-shadow-1: 0 1px 3px rgba(0,0,0,0.45), 0 1px 2px rgba(0,0,0,0.35);
+            --md-shadow-2: 0 3px 6px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.4);
+            --md-shadow-4: 0 10px 20px rgba(0,0,0,0.55), 0 4px 8px rgba(0,0,0,0.4);
+
+            --md-bar-bg: #283593;
+            --md-bar-text: #FFFFFF;
+            --md-bar-text-secondary: rgba(255, 255, 255, 0.75);
+            --md-bar-field-bg: rgba(255, 255, 255, 0.10);
+            --md-bar-field-bg-hover: rgba(255, 255, 255, 0.16);
+            --md-bar-border: rgba(255, 255, 255, 0.18);
+
+            --color-accent: #7986CB;
+            --color-accent-hover: #9FA8DA;
+            --color-accent-light: #9FA8DA;
+            --color-accent-glow: rgba(121, 134, 203, 0.3);
+            --color-accent-subtle: rgba(121, 134, 203, 0.15);
+            --color-bg: #121212;
+            --color-card-bg: #1E1E1E;
+            --color-modal-bg: #262626;
+            --color-footer-bg: #1E1E1E;
+            --color-button-bg: #2C2C2C;
+            --color-button-text: #EDEDED;
+            --color-search-bg: #2A2A2A;
+            --color-search-text: #EDEDED;
         }
 
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Roboto', sans-serif;
             background-color: var(--color-bg);
-            color: #f1f5f9;
-            transition: background-color 0.25s ease, color 0.25s ease;
+            color: var(--md-text);
+            transition: background-color 0.2s ease, color 0.2s ease;
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* Dynamic Accent & Background Helper Classes */
-        .dynamic-accent-bg {
-            background-color: var(--color-accent) !important;
-        }
-        .dynamic-accent-hover:hover {
-            background-color: var(--color-accent-hover) !important;
-        }
-        .dynamic-accent-text {
-            color: var(--color-accent-light) !important;
-        }
-        .dynamic-accent-border {
-            border-color: var(--color-accent) !important;
-        }
-        .dynamic-accent-glow {
-            box-shadow: 0 10px 25px -5px var(--color-accent-glow) !important;
-        }
-        .dynamic-gradient {
-            background-image: linear-gradient(135deg, var(--color-accent), var(--color-accent-hover)) !important;
-        }
-        .dynamic-gradient-text {
-            background: linear-gradient(135deg, #ffffff, var(--color-accent-light));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        /* Fixed-height Header Container with Smooth GPU Transform for Hiding Top Bar */
+        #mainHeader {
+            transition: transform 0.28s cubic-bezier(0.4, 0.0, 0.2, 1);
+            will-change: transform;
         }
 
-        .site-header-bg {
-            background-color: var(--color-header-bg) !important;
-        }
-        .site-card-bg {
-            background-color: var(--color-card-bg) !important;
-        }
-        .site-modal-bg {
-            background-color: var(--color-modal-bg) !important;
-        }
-        .site-footer-bg {
-            background-color: var(--color-footer-bg) !important;
-        }
-        .site-button-bg {
-            background-color: var(--color-button-bg) !important;
-            color: var(--color-button-text) !important;
-        }
-        .site-search-bg {
-            background-color: var(--color-search-bg) !important;
-            color: var(--color-search-text) !important;
+        /* 
+           Using translateY(calc(-100% + 48px)) translates the header upward by EXACTLY 
+           the height of the top app bar while leaving the 48px Tab Bar perfectly pinned at top: 0.
+           This avoids layout height reflows that caused infinite jitter loops!
+        */
+        #mainHeader.top-bar-hidden {
+            transform: translateY(calc(-100% + 48px));
         }
 
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
+        /* Material Design 1 Tab Bar Standard Specifications */
+        .md1-tab-bar {
+            background-color: var(--md-bar-bg);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            height: 48px;
         }
-        ::-webkit-scrollbar-track {
-            background: #0f172a;
+        .md1-tab {
+            position: relative;
+            height: 48px;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: rgba(255, 255, 255, 0.75);
+            cursor: pointer;
+            transition: color 0.2s ease, background-color 0.2s ease;
+            white-space: nowrap;
+            user-select: none;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #334155;
-            border-radius: 4px;
+        .md1-tab:hover {
+            color: #FFFFFF;
+            background-color: rgba(255, 255, 255, 0.08);
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #475569;
+        .md1-tab.active {
+            color: #FFFFFF;
+            font-weight: 700;
+        }
+        .md1-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background-color: #FFC107;
+            border-radius: 2px 2px 0 0;
         }
 
-        /* Animation utilities */
-        .modal-animate-in {
-            animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
+        .dynamic-accent-bg { background-color: var(--color-accent) !important; }
+        .dynamic-accent-hover:hover { background-color: var(--color-accent-hover) !important; }
+        .dynamic-accent-text { color: var(--color-accent) !important; }
+        html.dark .dynamic-accent-text { color: var(--color-accent-light) !important; }
+        .dynamic-gradient { background-image: none !important; background-color: var(--color-accent) !important; }
+
+        .site-card-bg { background-color: var(--color-card-bg) !important; }
+        .site-modal-bg { background-color: var(--color-modal-bg) !important; }
+        .site-footer-bg { background-color: var(--color-footer-bg) !important; }
+        .site-button-bg { background-color: var(--color-button-bg) !important; color: var(--color-button-text) !important; }
+
+        .md-elevation-1 { box-shadow: var(--md-shadow-1); }
+        .md-elevation-2 { box-shadow: var(--md-shadow-2); }
+        .md-elevation-4 { box-shadow: var(--md-shadow-4); }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        ::-webkit-scrollbar { height: 6px; width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--md-bg); }
+        ::-webkit-scrollbar-thumb { background: var(--md-border-strong); border-radius: 4px; }
+
+        .modal-animate-in { animation: modalFadeIn 0.2s cubic-bezier(0.0, 0.0, 0.2, 1) forwards; }
         @keyframes modalFadeIn {
-            from { opacity: 0; transform: scale(0.95) translateY(-10px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
-        }
-
-        .preset-chip {
-            transition: all 0.2s ease;
-        }
-        .preset-chip:hover {
-            transform: translateY(-2px);
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
-<body class="min-h-full flex flex-col bg-slate-950 text-slate-100">
+<body class="min-h-full flex flex-col bg-[var(--md-bg)] text-[var(--md-text)]">
 
-    <header class="sticky top-0 z-30 site-header-bg backdrop-blur-md border-b border-slate-800/80 transition-colors duration-300" id="mainHeader">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <!-- Brand Logo -->
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl dynamic-gradient flex items-center justify-center text-white shadow-lg dynamic-accent-glow">
-                    <i class="fa-solid fa-gamepad text-lg"></i>
-                </div>
-                <div>
-                    <h1 class="text-lg font-bold dynamic-gradient-text">gplay</h1>
-                    <p class="text-[10px] text-slate-400 font-medium -mt-1">school appropriate games</p>
-                </div>
-            </div>
-
-            <!-- Desktop Search Bar -->
-            <div class="hidden md:flex flex-1 max-w-md relative">
-                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                <input type="text" id="searchInput" placeholder="Search games or descriptions..." 
-                       class="w-full site-search-bg border border-slate-800/80 rounded-xl pl-10 pr-4 py-2 text-sm placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
-            </div>
-
-            <!-- Header Info Badges -->
-            <div class="flex items-center gap-2">
-                <!-- Suggest Game Dropdown -->
-                <div class="relative">
-                    <button id="suggestToggleBtn" title="Suggest a Game" class="flex items-center gap-1.5 text-xs font-medium site-button-bg hover:opacity-90 px-3 py-1.5 rounded-lg border border-slate-700/60 transition cursor-pointer">
-                        <i class="fa-solid fa-lightbulb text-amber-400"></i>
-                        <span class="hidden sm:inline">Suggest</span>
-                        <i id="suggestChevron" class="fa-solid fa-chevron-down text-[10px] text-slate-400 transition-transform duration-200"></i>
-                    </button>
-
-                    <!-- Dropdown Menu with Cropped Form iFrame -->
-                    <div id="suggestDropdown" class="hidden absolute right-0 mt-2 w-[400px] max-w-[90vw] site-modal-bg border border-slate-800 rounded-2xl shadow-2xl z-40 overflow-hidden flex-col">
-                        <div class="px-3.5 py-2.5 border-b border-slate-800 flex items-center justify-between">
-                            <span class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-                                <i class="fa-solid fa-paper-plane text-indigo-400 dynamic-accent-text"></i> Suggest a Game
-                            </span>
-                            <button id="closeSuggestBtn" class="text-slate-400 hover:text-white text-xs p-1 cursor-pointer">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
-                        </div>
-                        <div class="relative w-[400px] max-w-full h-[210px] overflow-hidden bg-slate-950">
-                            <iframe 
-                                src="https://docs.google.com/forms/d/e/1FAIpQLSdEkJJvEnO_xGe9BUyYJpTiHlioBHVe3JJh8lDDhHmvcuU7-w/viewform?usp=dialog" 
-                                class="absolute bottom-0 left-0 w-[400px] h-[415px] border-0" 
-                                scrolling="no"
-                                title="Suggest Game Form">
-                            </iframe>
-                        </div>
+    <!-- Top App Bar & Header Navigation (Sticky Wrapper) -->
+    <header class="sticky top-0 z-30 md-elevation-2" id="mainHeader">
+        
+        <!-- App Title Bar -->
+        <div id="topAppHeader" class="bg-[var(--md-bar-bg)] border-b border-white/10 relative">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded bg-white/15 flex items-center justify-center text-white shrink-0">
+                        <span class="material-icons">sports_esports</span>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-white leading-tight">gplay</h1>
+                        <p class="text-[10px] text-[var(--md-bar-text-secondary)] font-medium -mt-0.5">school appropriate games</p>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-1.5 text-xs font-medium text-amber-400 bg-amber-500/10 px-3 py-1.5 rounded-lg border border-amber-500/20">
-                    <i class="fa-solid fa-star text-amber-400"></i>
-                    <span><strong id="favCount">0</strong> Saved</span>
+                <!-- Desktop Search Bar -->
+                <div class="hidden md:flex flex-1 max-w-md relative">
+                    <span class="material-icons absolute left-3 top-1/2 -translate-y-1/2 text-[var(--md-bar-text-secondary)] text-lg">search</span>
+                    <input type="text" id="searchInput" placeholder="Search games or descriptions..." 
+                           class="w-full bg-[var(--md-bar-field-bg)] hover:bg-[var(--md-bar-field-bg-hover)] border border-[var(--md-bar-border)] text-white rounded pl-10 pr-4 py-2 text-sm placeholder-[var(--md-bar-text-secondary)] focus:outline-none focus:bg-[var(--md-bar-field-bg-hover)] transition">
                 </div>
-                <div class="flex items-center gap-1.5 text-xs font-medium text-slate-400 bg-slate-800/60 px-3 py-1.5 rounded-lg border border-slate-700/50">
-                    <i class="fa-solid fa-list-check text-indigo-400 dynamic-accent-text"></i>
-                    <span><strong id="gameCount" class="text-indigo-400 dynamic-accent-text">0</strong> Games</span>
+
+                <!-- Header Badges -->
+                <div class="flex items-center gap-2">
+                    <!-- Suggest Game Dropdown -->
+                    <div class="relative">
+                        <button id="suggestToggleBtn" title="Suggest a Game" class="flex items-center gap-1.5 text-xs font-medium text-white bg-[var(--md-bar-field-bg)] hover:bg-[var(--md-bar-field-bg-hover)] px-3 py-1.5 rounded border border-[var(--md-bar-border)] transition cursor-pointer">
+                            <span class="material-icons text-amber-300 text-base">lightbulb</span>
+                            <span class="hidden sm:inline uppercase tracking-wide">Suggest</span>
+                        </button>
+
+                        <div id="suggestDropdown" class="hidden absolute right-0 mt-2 w-[400px] max-w-[90vw] site-modal-bg border border-[var(--md-border)] rounded md-elevation-4 z-40 overflow-hidden flex-col">
+                            <div class="px-3.5 py-2.5 border-b border-[var(--md-border)] flex items-center justify-between">
+                                <span class="text-xs font-semibold text-[var(--md-text)] flex items-center gap-1.5">
+                                    <span class="material-icons text-sm dynamic-accent-text">send</span> Suggest a Game
+                                </span>
+                                <button id="closeSuggestBtn" class="text-[var(--md-text-secondary)] hover:text-[var(--md-text)] text-xs p-1 cursor-pointer">
+                                    <span class="material-icons text-base">close</span>
+                                </button>
+                            </div>
+                            <div class="relative w-[400px] max-w-full h-[210px] overflow-hidden bg-[var(--md-bg)]">
+                                <iframe 
+                                    src="https://docs.google.com/forms/d/e/1FAIpQLSdEkJJvEnO_xGe9BUyYJpTiHlioBHVe3JJh8lDDhHmvcuU7-w/viewform?usp=dialog" 
+                                    class="absolute bottom-0 left-0 w-[400px] h-[415px] border-0" 
+                                    scrolling="no"
+                                    title="Suggest Game Form">
+                                </iframe>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 text-xs font-medium text-white bg-white/15 px-3 py-1.5 rounded border border-[var(--md-bar-border)]">
+                        <span class="material-icons text-amber-300 text-base">star</span>
+                        <span><strong id="favCount">0</strong> Saved</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-xs font-medium text-white bg-[var(--md-bar-field-bg)] px-3 py-1.5 rounded border border-[var(--md-bar-border)]">
+                        <span class="material-icons text-white text-base">format_list_bulleted</span>
+                        <span><strong id="gameCount" class="text-white">0</strong> Games</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Search Bar -->
+            <div class="md:hidden px-4 pb-3">
+                <div class="relative">
+                    <span class="material-icons absolute left-3 top-1/2 -translate-y-1/2 text-[var(--md-bar-text-secondary)] text-lg">search</span>
+                    <input type="text" id="mobileSearchInput" placeholder="Search games or descriptions..." 
+                           class="w-full bg-[var(--md-bar-field-bg)] hover:bg-[var(--md-bar-field-bg-hover)] border border-[var(--md-bar-border)] text-white rounded pl-10 pr-4 py-2 text-sm placeholder-[var(--md-bar-text-secondary)] focus:outline-none transition">
                 </div>
             </div>
         </div>
 
-        <!-- Mobile Search Bar -->
-        <div class="md:hidden px-4 pb-3">
-            <div class="relative">
-                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                <input type="text" id="mobileSearchInput" placeholder="Search games or descriptions..." 
-                       class="w-full site-search-bg border border-slate-800/80 rounded-xl pl-10 pr-4 py-2 text-sm placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition">
+        <!-- MATERIAL DESIGN 1 TABS TOOLBAR (PINNED AT TOP WHEN SCROLLING) -->
+        <nav class="md1-tab-bar overflow-x-auto no-scrollbar">
+            <div class="max-w-7xl mx-auto flex items-center px-2 h-full">
+                <button onclick="switchTab('all')" id="tab-all" class="md1-tab active">
+                    <span class="material-icons text-lg">apps</span>
+                    <span>All Games</span>
+                </button>
+                <button onclick="switchTab('favorite')" id="tab-favorite" class="md1-tab">
+                    <span class="material-icons text-lg">star</span>
+                    <span>Favorite Games</span>
+                </button>
+                <button onclick="switchTab('recent')" id="tab-recent" class="md1-tab">
+                    <span class="material-icons text-lg">history</span>
+                    <span>Recent Games</span>
+                </button>
+                <button onclick="switchTab('categories')" id="tab-categories" class="md1-tab">
+                    <span class="material-icons text-lg">category</span>
+                    <span>Categories</span>
+                </button>
+                <button onclick="pickRandomGame()" id="tab-random" class="md1-tab text-amber-300 hover:text-amber-200">
+                    <span class="material-icons text-lg text-amber-300">casino</span>
+                    <span>I Can't Pick</span>
+                </button>
             </div>
-        </div>
+        </nav>
     </header>
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Category View Panel (Visible only on CATEGORIES tab) -->
+        <div id="categoriesPanel" class="hidden mb-6">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--md-text-secondary)] mb-3 flex items-center gap-1">
+                <span class="material-icons text-sm">filter_alt</span> Filter by Category
+            </h2>
+            <div id="categoryChips" class="flex flex-wrap gap-2">
+                <!-- Dynamically populated category chips -->
+            </div>
+        </div>
+<div class="relative max-w-full h-[185px] overflow-hidden bg-[var(--md-bg)]">
+                                <iframe src="https://docs.google.com/presentation/d/e/2PACX-1vSNHjPTRgc52U-Dv11iCuQ_OjSWnuninPrERhNK9kv3-4OYeyaScJ2gRe-f3JBI0TI0nXoIYRdOq8Kq/pubembed?start=true&loop=true&delayms=5000" frameborder="0" width="100%" height="220" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true"  ></iframe>
+                            </div>
+        
+        <br>
+
         <!-- Games Grid -->
         <div id="gamesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 lg:grid-cols-7 gap-3 sm:gap-3">
             <!-- Dynamic game cards injected via JS -->
         </div>
 
-        <!-- Empty Search State -->
+        <!-- Empty Search / Tab State -->
         <div id="emptyState" class="hidden flex-col items-center justify-center py-20 text-center">
-            <div class="w-16 h-16 rounded-2xl site-card-bg border border-slate-800 flex items-center justify-center text-slate-500 text-2xl mb-4">
-                <i class="fa-solid fa-ghost"></i>
+            <div class="w-16 h-16 rounded site-card-bg border border-[var(--md-border)] flex items-center justify-center text-[var(--md-text-faint)] text-2xl mb-4">
+                <span class="material-icons text-4xl">sentiment_dissatisfied</span>
             </div>
-            <h3 class="text-lg font-semibold text-slate-300">No games found</h3>
-            <p class="text-sm text-slate-500 max-w-xs mt-1">Try searching for a different keyword or description.</p>
+            <h3 class="text-lg font-semibold text-[var(--md-text)]" id="emptyStateTitle">No games found</h3>
+            <p class="text-sm text-[var(--md-text-faint)] max-w-xs mt-1" id="emptyStateDesc">Try selecting a different tab or search keyword.</p>
         </div>
     </main>
 
-    <footer class="border-t border-slate-900/90 site-footer-bg py-6 text-center text-xs text-slate-500 transition-colors duration-300">
+    <footer class="border-t border-[var(--md-border)] site-footer-bg py-6 text-center text-xs text-[var(--md-text-faint)] transition-colors duration-300">
         <div class="max-w-7xl mx-auto px-4">
             <p>gplay &bull; The school appropriate playing site.</p>
-            <p class="mt-1">For the best school compliance, some games run off Scratch instead of getting from another game site, to prevent inappropriate ads. The games overall are still mostly the same.</p>
+            <p class="mt-1">For the best school compliance, some games run off Scratch instead of getting from another game site, to prevent inappropriate ads.</p>
+            <p class="mt-2">
+                <button id="adminOpenBtn" onclick="openBlockManager()" class="underline hover:text-[var(--md-text)] cursor-pointer">
+                    School/Admin: Manage Blocked Games
+                </button>
+            </p>
         </div>
     </footer>
 
-    <div id="gamePlayerModal" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-lg hidden flex-col">
-        <!-- Modal Top Bar -->
-        <div class="h-14 px-4 site-modal-bg border-b border-slate-800 flex items-center justify-between gap-4 select-none shrink-0">
-            <div class="flex items-center gap-3 overflow-hidden">
-                <div class="w-8 h-8 rounded-lg bg-indigo-600/20 border border-indigo-500/30 text-indigo-400 dynamic-accent-text flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-gamepad text-sm"></i>
+    <!-- Block Manager Modal (for schools/admins to hide specific games) -->
+    <div id="blockManagerModal" class="fixed inset-0 z-50 bg-[var(--md-scrim)] backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="site-modal-bg border border-[var(--md-border)] rounded w-full max-w-2xl md-elevation-4 modal-animate-in overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-5 py-4 border-b border-[var(--md-border)] flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded dynamic-gradient flex items-center justify-center text-white text-xs md-elevation-1">
+                        <span class="material-icons text-base">block</span>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-[var(--md-text)]">Manage Blocked Games</h3>
+                        <p class="text-[11px] text-[var(--md-text-secondary)]">Hide specific games or whole categories on this device/browser.</p>
+                    </div>
                 </div>
-                <h2 id="activeGameTitle" class="font-bold text-slate-100 text-sm sm:text-base truncate">Playing Game</h2>
+                <button onclick="closeBlockManager()" class="text-[var(--md-text-secondary)] hover:text-[var(--md-text)] text-sm p-1.5 rounded cursor-pointer">
+                    <span class="material-icons text-base">close</span>
+                </button>
             </div>
 
-            <!-- Control Buttons -->
+            <div class="p-5 overflow-y-auto space-y-5 flex-1">
+                <div class="text-xs text-[var(--md-text-secondary)] leading-relaxed bg-[var(--md-surface-alt)] border border-[var(--md-border)] rounded p-3 space-y-1">
+                    <p><strong class="text-[var(--md-text)]">URL parameters:</strong> append <code class="font-mono">?block=game-id1,game-id2</code> or <code class="font-mono">?blockcat=Category1,Category2</code> to this page's URL. Blocks are saved to this browser and persist across visits (add <code class="font-mono">&amp;unblockall=1</code> to clear them). Game IDs are shown under each game's description on the main page.</p>
+                    <p>Changes below apply after clicking "Apply &amp; Reload".</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-[var(--md-text)] uppercase tracking-wider mb-2 flex items-center gap-1">
+                        Block Entire Categories
+                    </label>
+                    <div id="blockCatList" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-[var(--md-text)] uppercase tracking-wider mb-2 flex items-center gap-1">
+                        Block Individual Games
+                    </label>
+                    <div id="blockGameList" class="space-y-1 max-h-64 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+
+            <div class="px-5 py-3.5 border-t border-[var(--md-border)] flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2">
+                    <button onclick="copyBlockLink()" class="text-xs text-[var(--md-text-secondary)] hover:text-[var(--md-text)] font-medium px-3 py-1.5 rounded hover:bg-[var(--md-surface-alt)] transition flex items-center gap-1 cursor-pointer">
+                        <span class="material-icons text-base">link</span> <span class="uppercase tracking-wide">Copy Block Link</span>
+                    </button>
+                    <button onclick="clearAllBlocks()" class="text-xs text-[var(--md-text-secondary)] hover:text-[var(--md-text)] font-medium px-3 py-1.5 rounded hover:bg-[var(--md-surface-alt)] transition flex items-center gap-1 cursor-pointer">
+                        <span class="material-icons text-base">restore</span> <span class="uppercase tracking-wide">Clear All Blocks</span>
+                    </button>
+                </div>
+                <button onclick="applyBlockChangesAndReload()" class="px-4 py-1.5 dynamic-accent-bg dynamic-accent-hover text-white text-xs font-semibold rounded transition cursor-pointer">
+                    <span class="uppercase tracking-wide">Apply &amp; Reload</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Player Modal -->
+    <div id="gamePlayerModal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-lg hidden flex-col">
+        <div class="h-14 px-4 site-modal-bg border-b border-[var(--md-border)] flex items-center justify-between gap-4 select-none shrink-0">
+            <div class="flex items-center gap-3 overflow-hidden">
+                <div class="w-8 h-8 rounded bg-indigo-600/20 border border-[var(--color-accent)]/30 text-[var(--color-accent)] dynamic-accent-text flex items-center justify-center shrink-0">
+                    <span class="material-icons text-base">sports_esports</span>
+                </div>
+                <h2 id="activeGameTitle" class="font-bold text-[var(--md-text)] text-sm sm:text-base truncate">Playing Game</h2>
+            </div>
+
             <div class="flex items-center gap-2 shrink-0">
-                <button id="reloadGameBtn" title="Reload Game" class="h-9 px-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 rounded-lg text-xs font-medium transition flex items-center gap-1.5 cursor-pointer">
-                    <i class="fa-solid fa-rotate-right"></i>
-                    <span class="hidden sm:inline">Reload</span>
+                <button id="reloadGameBtn" title="Reload Game" class="h-9 px-3 bg-[var(--md-surface-alt)] hover:bg-[var(--md-border-strong)] border border-[var(--md-border-strong)] text-[var(--md-text)] rounded text-xs font-medium transition flex items-center gap-1.5 cursor-pointer">
+                    <span class="material-icons text-base">refresh</span>
+                    <span class="hidden sm:inline uppercase tracking-wide">Reload</span>
                 </button>
-                <button id="fullscreenGameBtn" title="Toggle Fullscreen" class="h-9 px-3 dynamic-accent-bg dynamic-accent-hover text-white rounded-lg text-xs font-semibold transition flex items-center gap-1.5 shadow-lg dynamic-accent-glow cursor-pointer">
-                    <i id="fullscreenIcon" class="fa-solid fa-expand"></i>
-                    <span id="fullscreenText" class="hidden sm:inline">Fullscreen</span>
+                <button id="fullscreenGameBtn" title="Toggle Fullscreen" class="h-9 px-3 dynamic-accent-bg dynamic-accent-hover text-white rounded text-xs font-semibold transition flex items-center gap-1.5 md-elevation-1 cursor-pointer">
+                    <span id="fullscreenIcon" class="material-icons text-base">fullscreen</span>
+                    <span id="fullscreenText" class="hidden sm:inline uppercase tracking-wide">Fullscreen</span>
                 </button>
-                <button id="closeGameBtn" title="Close Game" class="h-9 w-9 bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/30 text-rose-300 rounded-lg text-xs font-semibold transition flex items-center justify-center ml-2 cursor-pointer">
-                    <i class="fa-solid fa-xmark text-base"></i>
+                <button id="closeGameBtn" title="Close Game" class="h-9 w-9 bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/30 text-rose-300 rounded text-xs font-semibold transition flex items-center justify-center ml-2 cursor-pointer">
+                    <span class="material-icons text-base">close</span>
                 </button>
             </div>
         </div>
 
-        <!-- iFrame Container Wrapper -->
-        <div id="iframeWrapper" class="relative flex-1 w-full bg-black overflow-hidden">
-            <!-- Loading Spinner -->
-            <div id="iframeLoader" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950 z-10 gap-3">
-                <div class="w-10 h-10 border-4 border-slate-700 border-t-indigo-500 rounded-full animate-spin"></div>
-                <p class="text-xs text-slate-400 font-medium">Loading... If this is taking too long, reload.</p>
+        <!-- Game Warning Banner (shown when warnings exist) -->
+        <div id="gameWarningBanner" class="hidden swb-warning bg-[var(--swb-bg)] border-b border-[var(--swb-border)] p-3 px-4 text-sm text-[var(--swb-text)] md-elevation-1">
+            <div class="swb-icon warning material-icons" style="width: 18px; height: 18px; margin-right: 8px;">warning</div>
+            <div class="swb-content inline-block">
+                <div id="gameWarningTitle" class="font-semibold text-[var(--swb-text)]"></div>
+                <div id="gameWarningMessage" class="text-xs opacity-90"></div>
             </div>
+            <button id="dismissWarningBtn" class="swb-close ml-2 text-[var(--swb-text)] hover:opacity-80" style="font-size: 18px; line-height: 1; margin-left: 8px;" title="Dismiss warning">&times;</button>
+        </div>
 
-            <!-- Game iFrame -->
-            <iframe
-                id="gameIframe"
-                class="w-full h-full border-0"
-                allow="gamepad *; fullscreen *; autoplay *"
-                sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-modals">
-            </iframe>
+        <div id="iframeWrapper" class="relative flex-1 w-full bg-black overflow-hidden">
+            <div id="iframeLoader" class="absolute inset-0 flex flex-col items-center justify-center bg-[var(--md-bg)] z-10 gap-3">
+                <div class="w-10 h-10 border-4 border-[var(--md-border-strong)] border-t-indigo-500 rounded-full animate-spin"></div>
+                <p class="text-xs text-[var(--md-text-secondary)] font-medium">Loading... If taking too long, click reload.</p>
+            </div>
+            <iframe id="gameIframe" class="w-full h-full border-0" allow="gamepad *; fullscreen *; autoplay *" sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-modals"></iframe>
         </div>
     </div>
 
     <!-- Color Picker Modal -->
-    <div id="colorPickerModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4">
-        <div class="site-modal-bg border border-slate-800 rounded-2xl w-full max-w-xl shadow-2xl modal-animate-in overflow-hidden flex flex-col max-h-[90vh]">
-            
-            <!-- Modal Header -->
-            <div class="px-5 py-4 border-b border-slate-800/80 flex items-center justify-between">
+    <div id="colorPickerModal" class="fixed inset-0 z-50 bg-[var(--md-scrim)] backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="site-modal-bg border border-[var(--md-border)] rounded w-full max-w-xl md-elevation-4 modal-animate-in overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-5 py-4 border-b border-[var(--md-border)] flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-lg dynamic-gradient flex items-center justify-center text-white text-xs shadow-md">
-                        <i class="fa-solid fa-palette"></i>
+                    <div class="w-8 h-8 rounded dynamic-gradient flex items-center justify-center text-white text-xs md-elevation-1">
+                        <span class="material-icons text-base">palette</span>
                     </div>
                     <div>
-                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                            Site Theme Customizer
-                        </h3>
-                        <p class="text-[11px] text-slate-400">Customize all accents and surface background layers.</p>
+                        <h3 class="text-sm font-bold text-[var(--md-text)]">Experimental themes</h3>
+                        <p class="text-[11px] text-[var(--md-text-secondary)]">Express yourself with these themes.</p>
                     </div>
                 </div>
-                <button id="closeColorPickerBtn" class="text-slate-400 hover:text-white text-sm p-1.5 rounded-lg hover:bg-slate-800/80 transition cursor-pointer">
-                    <i class="fa-solid fa-xmark"></i>
+                <button id="closeColorPickerBtn" class="text-[var(--md-text-secondary)] hover:text-[var(--md-text)] text-sm p-1.5 rounded cursor-pointer">
+                    <span class="material-icons text-base">close</span>
                 </button>
             </div>
 
-            <!-- Modal Body -->
             <div class="p-5 overflow-y-auto space-y-5 flex-1">
-                
-                <!-- Theme Presets -->
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2.5">
-                        <i class="fa-solid fa-wand-magic-sparkles text-amber-400 mr-1"></i> Preset Color Palettes
+                    <label class="block text-xs font-semibold text-[var(--md-text)] uppercase tracking-wider mb-2.5 flex items-center gap-1">
+                         Preset Color Palettes
                     </label>
-                    <div class="grid grid-cols-4 gap-2.5" id="presetsContainer">
-                        <!-- Presets dynamically rendered here -->
-                    </div>
+                    <div class="grid grid-cols-4 gap-2.5" id="presetsContainer"></div>
                 </div>
-
-                <!-- Custom Hex Color Pickers -->
-                <div class="border-t border-slate-800/80 pt-4 space-y-2.5">
-                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
-                        <i class="fa-solid fa-sliders text-indigo-400 mr-1"></i> Custom Background & Color Controls
-                    </label>
-
-                    <!-- Accent Color Picker -->
-                    <div class="flex items-center justify-between p-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-4 h-4 rounded-full border border-slate-700 shrink-0" id="previewAccentCircle" style="background-color: #6366f1;"></span>
-                            <div>
-                                <p class="text-xs font-medium text-slate-200">Primary Accent</p>
-                                <p class="text-[10px] text-slate-400">Buttons, highlights, badges</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <input type="text" id="accentHexInput" value="#6366f1" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200 text-center uppercase focus:outline-none focus:border-indigo-500">
-                            <input type="color" id="accentColorPicker" value="#6366f1" class="w-8 h-8 bg-transparent cursor-pointer rounded overflow-hidden border-0">
-                        </div>
-                    </div>
-
-                    <!-- Main Page Background Tint Picker -->
-                    <div class="flex items-center justify-between p-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-4 h-4 rounded-full border border-slate-700 shrink-0" id="previewBgCircle" style="background-color: #0b0f19;"></span>
-                            <div>
-                                <p class="text-xs font-medium text-slate-200">Main Page Background</p>
-                                <p class="text-[10px] text-slate-400">Body background color</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <input type="text" id="bgHexInput" value="#0b0f19" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200 text-center uppercase focus:outline-none focus:border-indigo-500">
-                            <input type="color" id="bgColorPicker" value="#0b0f19" class="w-8 h-8 bg-transparent cursor-pointer rounded overflow-hidden border-0">
-                        </div>
-                    </div>
-
-                    <!-- Header Background Picker -->
-                    <div class="flex items-center justify-between p-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-4 h-4 rounded-full border border-slate-700 shrink-0" id="previewHeaderCircle" style="background-color: #0f172a;"></span>
-                            <div>
-                                <p class="text-xs font-medium text-slate-200">Header / Navbar</p>
-                                <p class="text-[10px] text-slate-400">Top navigation bar background</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <input type="text" id="headerHexInput" value="#0f172a" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200 text-center uppercase focus:outline-none focus:border-indigo-500">
-                            <input type="color" id="headerColorPicker" value="#0f172a" class="w-8 h-8 bg-transparent cursor-pointer rounded overflow-hidden border-0">
-                        </div>
-                    </div>
-
-                    <!-- Card Background Picker -->
-                    <div class="flex items-center justify-between p-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-4 h-4 rounded-full border border-slate-700 shrink-0" id="previewCardCircle" style="background-color: #0f172a;"></span>
-                            <div>
-                                <p class="text-xs font-medium text-slate-200">Game Cards</p>
-                                <p class="text-[10px] text-slate-400">Game grid card tile background</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <input type="text" id="cardHexInput" value="#0f172a" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200 text-center uppercase focus:outline-none focus:border-indigo-500">
-                            <input type="color" id="cardColorPicker" value="#0f172a" class="w-8 h-8 bg-transparent cursor-pointer rounded overflow-hidden border-0">
-                        </div>
-                    </div>
-
-                    <!-- Modal & Popup Background Picker -->
-                    <div class="flex items-center justify-between p-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-4 h-4 rounded-full border border-slate-700 shrink-0" id="previewModalCircle" style="background-color: #0f172a;"></span>
-                            <div>
-                                <p class="text-xs font-medium text-slate-200">Modals & Popups</p>
-                                <p class="text-[10px] text-slate-400">Player bar, dropdowns, customizer</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <input type="text" id="modalHexInput" value="#0f172a" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200 text-center uppercase focus:outline-none focus:border-indigo-500">
-                            <input type="color" id="modalColorPicker" value="#0f172a" class="w-8 h-8 bg-transparent cursor-pointer rounded overflow-hidden border-0">
-                        </div>
-                    </div>
-
-                    <!-- Footer Background Picker -->
-                    <div class="flex items-center justify-between p-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-4 h-4 rounded-full border border-slate-700 shrink-0" id="previewFooterCircle" style="background-color: #070a12;"></span>
-                            <div>
-                                <p class="text-xs font-medium text-slate-200">Footer Layer</p>
-                                <p class="text-[10px] text-slate-400">Bottom footer strip background</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <input type="text" id="footerHexInput" value="#070a12" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200 text-center uppercase focus:outline-none focus:border-indigo-500">
-                            <input type="color" id="footerColorPicker" value="#070a12" class="w-8 h-8 bg-transparent cursor-pointer rounded overflow-hidden border-0">
-                        </div>
-                    </div>
-
-                    <!-- Button Background Picker -->
-                    <div class="flex items-center justify-between p-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-4 h-4 rounded-full border border-slate-700 shrink-0" id="previewBtnBgCircle" style="background-color: #1e293b;"></span>
-                            <div>
-                                <p class="text-xs font-medium text-slate-200">Buttons Background</p>
-                                <p class="text-[10px] text-slate-400">Standard & secondary button background</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <input type="text" id="btnBgHexInput" value="#1E293B" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200 text-center uppercase focus:outline-none focus:border-indigo-500">
-                            <input type="color" id="btnBgColorPicker" value="#1e293b" class="w-8 h-8 bg-transparent cursor-pointer rounded overflow-hidden border-0">
-                        </div>
-                    </div>
-
-                    <!-- Button Text Color Picker -->
-                    <div class="flex items-center justify-between p-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-4 h-4 rounded-full border border-slate-700 shrink-0" id="previewBtnTextCircle" style="background-color: #f1f5f9;"></span>
-                            <div>
-                                <p class="text-xs font-medium text-slate-200">Buttons Text Color</p>
-                                <p class="text-[10px] text-slate-400">Button label & icon font color</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <input type="text" id="btnTextHexInput" value="#F1F5F9" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200 text-center uppercase focus:outline-none focus:border-indigo-500">
-                            <input type="color" id="btnTextColorPicker" value="#f1f5f9" class="w-8 h-8 bg-transparent cursor-pointer rounded overflow-hidden border-0">
-                        </div>
-                    </div>
-
-                    <!-- Search Bar Background Picker -->
-                    <div class="flex items-center justify-between p-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-4 h-4 rounded-full border border-slate-700 shrink-0" id="previewSearchBgCircle" style="background-color: #020617;"></span>
-                            <div>
-                                <p class="text-xs font-medium text-slate-200">Search Bar Background</p>
-                                <p class="text-[10px] text-slate-400">Search input field fill color</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <input type="text" id="searchBgHexInput" value="#020617" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200 text-center uppercase focus:outline-none focus:border-indigo-500">
-                            <input type="color" id="searchBgColorPicker" value="#020617" class="w-8 h-8 bg-transparent cursor-pointer rounded overflow-hidden border-0">
-                        </div>
-                    </div>
-
-                    <!-- Search Bar Text Color Picker -->
-                    <div class="flex items-center justify-between p-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-4 h-4 rounded-full border border-slate-700 shrink-0" id="previewSearchTextCircle" style="background-color: #f1f5f9;"></span>
-                            <div>
-                                <p class="text-xs font-medium text-slate-200">Search Bar Text</p>
-                                <p class="text-[10px] text-slate-400">Search input text & cursor color</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <input type="text" id="searchTextHexInput" value="#F1F5F9" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-slate-200 text-center uppercase focus:outline-none focus:border-indigo-500">
-                            <input type="color" id="searchTextColorPicker" value="#f1f5f9" class="w-8 h-8 bg-transparent cursor-pointer rounded overflow-hidden border-0">
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- Live Card Preview -->
-                <div class="border-t border-slate-800/80 pt-4">
-                    <label class="block text-xs font-semibold text-slate-400 mb-2">Live Element Preview</label>
-                    <div class="p-3.5 site-card-bg border border-slate-800 rounded-xl space-y-3">
-                        <!-- Search Bar Sample -->
-                        <div class="relative">
-                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                            <input type="text" value="Sample Search Input..." readonly class="w-full site-search-bg border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs focus:outline-none cursor-default">
-                        </div>
-                        
-                        <!-- Card & Button Sample -->
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-8 h-8 rounded-lg dynamic-gradient flex items-center justify-center text-white text-xs shadow-md">
-                                    <i class="fa-solid fa-gamepad"></i>
-                                </div>
-                                <div>
-                                    <h4 class="text-xs font-bold text-white">Sample Game Card</h4>
-                                    <span class="text-[10px] dynamic-accent-text font-medium">Custom button & search previews</span>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <button class="px-3 py-1.5 text-xs font-medium site-button-bg rounded-lg border border-slate-700/50 shadow-sm cursor-pointer">
-                                    Option
-                                </button>
-                                <button class="px-3 py-1.5 text-xs font-semibold text-white dynamic-accent-bg dynamic-accent-hover rounded-lg transition shadow-sm cursor-pointer">
-                                    Play
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
             </div>
 
-            <!-- Modal Footer Controls -->
-            <div class="px-5 py-3.5 border-t border-slate-800 flex items-center justify-between">
-                <button id="resetThemeBtn" class="text-xs text-slate-400 hover:text-slate-200 font-medium px-3 py-1.5 rounded-lg hover:bg-slate-800/80 transition flex items-center gap-1.5 cursor-pointer">
-                    <i class="fa-solid fa-rotate-left"></i> Reset Defaults
+            <div class="px-5 py-3.5 border-t border-[var(--md-border)] flex items-center justify-between">
+                <button id="resetThemeBtn" class="text-xs text-[var(--md-text-secondary)] hover:text-[var(--md-text)] font-medium px-3 py-1.5 rounded hover:bg-[var(--md-surface-alt)] transition flex items-center gap-1 cursor-pointer">
+                    <span class="material-icons text-base">restore</span> <span class="uppercase tracking-wide">Reset Defaults</span>
                 </button>
-                <div class="flex items-center gap-2">
-                    <button id="applyThemeBtn" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg transition cursor-pointer">
-                        Done
-                    </button>
-                </div>
+                <button id="applyThemeBtn" class="px-4 py-1.5 bg-[var(--md-surface-alt)] hover:bg-[var(--md-border-strong)] text-[var(--md-text)] text-xs font-semibold rounded transition cursor-pointer">
+                    <span class="uppercase tracking-wide">Done</span>
+                </button>
             </div>
-
         </div>
     </div>
 
+    <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-        <div class="bg-slate-900 border border-slate-700 text-slate-200 text-xs font-medium px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5">
-            <i class="fa-solid fa-circle-info text-indigo-400 dynamic-accent-text text-sm"></i>
+        <div class="bg-[var(--md-surface-alt)] border border-[var(--md-border-strong)] text-[var(--md-text)] text-xs font-medium px-4 py-3 rounded md-elevation-4 flex items-center gap-2.5">
+            <span class="material-icons text-[var(--color-accent)] dynamic-accent-text text-base">info</span>
             <span id="toastMsg">Notification message</span>
         </div>
     </div>
 
     <script>
-        // HARDCODED GAMES DATASET
         const HARDCODED_GAMES = [
-            {
-                id: 'game-brick',
-                title: 'Brick',
-                description: 'Throw bricks at bricked tablets.',
-                url: './html/brick/index.html?x=1',
-                image: './img/brick.png'
-            },
-            {
-                id: 'game-brickplus',
-                title: 'Brick Plus',
-                description: 'Throw bricks at bricked tablets. PLUS.',
-                url: './html/brickplus/index.html?x=1',
-                image: './img/brickplus.png'
-            },
-            {
-                id: 'game-bp',
-                title: 'Bad Piggies',
-                description: 'Build contraptions to get to the end.',
-                url: './html/bp/index.html',
-                image: './img/bp.webp'
-            },
-            {
-                id: 'game-ctr',
-                title: 'Cut The Rope',
-                description: 'Cut some ropes and feed Om Nom candy!',
-                url: './html/scratchget/index.html?id=1375829853',
-                image: './img/ctr.png'
-            },
-            {
-                id: 'game-sm',
-                title: 'Slice Master',
-                description: 'Become the master of slicing.',
-                url: './html/sm/index.html',
-                image: './img/sm.png'
-            },
-            {
-                id: 'game-fb',
-                title: 'Flappy Bird',
-                description: 'Flap! Flap! Flap thru pipes!',
-                url: './html/scratchget/index.html?id=1376043784',
-                image: './img/fb.jpg'
-            },
-            {
-                id: 'game-bb2',
-                title: 'Block Blast',
-                description: 'Place blocks and match to edges.',
-                url: './html/scratchget/index.html?id=1109852074',
-                image: './img/bb.webp'
-            },
-            {
-                id: 'game-dd4',
-                title: 'Droistroy 4',
-                description: 'Wreck Android 4. But not with malware!',
-                url: './html/dd4/index.html?x=1',
-                image: './img/dd4.png'
-            },
-            {
-                id: 'game-abswf',
-                title: 'Angry Birds SWF',
-                description: 'Fling birds at pigs. Simple.',
-                url: './html/ab/index.html',
-                image: './img/ab.webp'
-            },
-            {
-                id: 'game-cc1',
-                title: 'Cookie Clicker',
-                description: 'The official Cookie Clicker game.',
-                url: './html/duckget/index.html#/class/cookie-clicker',
-                image: './img/cc1.webp'
-            },
-            {
-                id: 'game-gd',
-                title: 'Geometry Dash',
-                description: 'Dash thru obstacles, but do not hit them!',
-                url: './html/gd/index.html',
-                image: './img/gd.png'
-            },
-            {
-                id: 'game-gd2',
-                title: 'Geometry Dash',
-                description: 'Try this Scratch one if the other doesnt work.',
-                url: './html/scratchget/index.html?id=142106986',
-                image: './img/gd.png'
-            },
-            {
-                id: 'game-db',
-                title: 'Drift Boss',
-                description: 'Drift, drift!',
-                url: './html/duckget/index.html#/class/drift-boss',
-                image: './img/db.webp'
-            },
-            {
-                id: 'game-r1',
-                title: 'Run 1',
-                description: 'RUN and JUMP!',
-                url: './html/r1/index.html',
-                image: './img/run.png'
-            },
-            {
-                id: 'game-r2',
-                title: 'Run 2',
-                description: 'RUN and JUMP!',
-                url: './html/r2/index.html',
-                image: './img/run.png'
-            },
-            {
-                id: 'game-r3',
-                title: 'Run 3',
-                description: 'RUN and JUMP!',
-                url: './html/duckget/index.html#/class/run-3',
-                image: './img/run.png'
-            },
-            {
-                id: 'game-slope',
-                title: 'Slope',
-                description: 'Dash down thru stuff.',
-                url: './html/slope/index.html',
-                image: './img/slope.png'
-            },
-            {
-                id: 'game-bb1',
-                title: 'Basket Bros',
-                description: 'He shoots! HE SCORES!',
-                url: './html/bb/index.html',
-                image: './img/bb.png'
-            },
-            {
-                id: 'game-fob',
-                title: 'Football Bros',
-                description: 'Play some FOOTBALL!',
-                url: './html/fob/index.html',
-                image: './img/fob.png'
-            },
-            {
-                id: 'game-baseb',
-                title: 'Baseball Bros',
-                description: 'Play some BASEBALL!',
-                url: './html/baseb/index.html',
-                image: './img/baseb.png'
-            },
-            {
-                id: 'game-tif',
-                title: 'Tiny Fishing',
-                description: 'Fish and fish for fun.',
-                url: './html/tif/index.html',
-                image: './img/tif.png'
-            },
-            {
-                id: 'game-ach',
-                title: 'Chess AI',
-                description: 'Play the board game Chess.',
-                url: './html/scratchget/index.html?id=148769358',
-                image: './img/chess.jpg'
-            },
-            {
-                id: 'game-blo',
-                title: 'Bloxorz',
-                description: 'Get the block thru the hole in many moves.',
-                url: './html/blo/index.html',
-                image: './img/blo.png'
-            },
+            { id: 'activity-rate', title: 'Rate games', description: 'Let us know what games you like and dislike.', category: 'Activity', url: 'https://docs.google.com/forms/d/e/1FAIpQLSeK8b1Rw187qfwDoeU6rtBYzJ3c5f5h4o1GMlNrhKDMEodpfA/viewform?usp=header', image: './img/rate.png' },
+            { id: 'game-brick', title: 'Brick', description: 'Throw bricks at bricked tablets.', category: 'Arcade', url: './html/brick/index.html?x=1', image: './img/brick.png' },
+            { id: 'game-brickplus', title: 'Brick Plus', description: 'Throw bricks at bricked tablets. PLUS.', category: 'Arcade', url: './html/brickplus/index.html?x=1', image: './img/brickplus.png' },
+            { id: 'game-bp', title: 'Bad Piggies', description: 'Build contraptions to get to the end.', category: 'Puzzle', url: './html/bp/index.html', image: './img/bp.webp' },
+            { id: 'game-ctr', title: 'Cut The Rope', description: 'Cut some ropes and feed Om Nom candy!', category: 'Puzzle', url: './html/scratchget/index.html?id=1375829853', image: './img/ctr.png' },
+            { id: 'game-sm', title: 'Slice Master', description: 'Become the master of slicing.', category: 'Casual', url: './html/sm/index.html', image: './img/sm.png' },
+            { id: 'game-fb', title: 'Flappy Bird', description: 'Flap! Flap! Flap thru pipes!', category: 'Arcade', url: './html/scratchget/index.html?id=1376043784', image: './img/fb.jpg' },
+            { id: 'game-bb2', title: 'Block Blast', description: 'Place blocks and match to edges.', category: 'Puzzle', url: './html/scratchget/index.html?id=1109852074', image: './img/bb.webp' },
+            { id: 'game-dd4', title: 'Droistroy 4', description: 'Wreck Android 4. But not with malware!', category: 'Arcade', url: './html/dd4/index.html?x=1', image: './img/dd4.png' },
+            { id: 'game-abswf', title: 'Angry Birds', description: 'Fling birds at pigs. Simple.', category: 'Puzzle', url: './html/ab/index.html', image: './img/ab.webp' },
+            { id: 'game-cc1', title: 'Cookie Clicker', description: 'The official Cookie Clicker game.', category: 'Casual', url: './html/duckget/index.html#/class/cookie-clicker', image: './img/cc1.webp' },
+            { id: 'game-gd', title: 'Geometry Dash', description: 'Dash thru obstacles, but do not hit them!', category: 'Action', url: './html/gd/index.html?no-vc', image: './img/gd.png' },
+            { id: 'game-gd2', title: 'Geometry Dash', description: 'Try this Scratch one if the other doesnt work.', category: 'Action', url: './html/scratchget/index.html?id=142106986&no-sc', image: './img/gds.png' },
+            { id: 'game-db', title: 'Drift Boss', description: 'Drift, drift!', category: 'Driving', url: './html/duckget/index.html#/class/drift-boss', image: './img/db.webp' },
+            { id: 'game-r1', title: 'Run 1', description: 'RUN and JUMP!', category: 'Action', url: './html/r1/index.html', image: './img/run.png' },
+            { id: 'game-r2', title: 'Run 2', description: 'RUN and JUMP!', category: 'Action', url: './html/r2/index.html', image: './img/r2.png' },
+            { id: 'game-r3', title: 'Run 3', description: 'RUN and JUMP!', category: 'Action', url: './html/duckget/index.html#/class/run-3', image: './img/r3.png' },
+            { id: 'game-slope', title: 'Slope', description: 'Dash down thru stuff.', category: 'Driving', url: './html/slope/index.html', image: './img/slope.png' },
+            { id: 'game-bb1', title: 'Basket Bros', description: 'He shoots! HE SCORES!', category: 'Sports', url: './html/bb/index.html', image: './img/bb.png' },
+            { id: 'game-fob', title: 'Football Bros', description: 'Play some FOOTBALL!', category: 'Sports', url: './html/fob/index.html', image: './img/fob.png' },
+            { id: 'game-baseb', title: 'Baseball Bros', description: 'Play some BASEBALL!', category: 'Sports', url: './html/baseb/index.html', image: './img/baseb.png' },
+            { id: 'game-tif', title: 'Tiny Fishing', description: 'Fish and fish for fun.', category: 'Casual', url: './html/tif/index.html', image: './img/tif.png' },
+            { id: 'game-ach', title: 'Chess AI', description: 'Play the board game Chess.', category: 'Puzzle', url: './html/scratchget/index.html?id=148769358', image: './img/chess.jpg' },
+            { id: 'game-blo', title: 'Bloxorz', description: 'Get the block thru the hole in many moves.', category: 'Puzzle', url: './html/blo/index.html', image: './img/blo.png' },
+            { id: 'game-gs', title: 'Snake', description: 'Move around and eat all the apples.', category: 'Puzzle', url: './html/scratchget/index.html?id=1370184885', image: './img/gs.png' },
+            { id: 'game-smb', title: 'Mario Bros', description: 'No description made yet.', category: 'Arcade', url: './html/scratchget/index.html?id=196684240&smb', image: './img/smb.ico' },
         ];
+        
 
-        // COLOR THEME PRESETS DEFINITION (Extended with all elements including buttons and search bar)
-        const COLOR_PRESETS = [
-            { id: 'indigo', name: 'Indigo (Default)', accent: '#6366f1', hover: '#4f46e5', bg: '#0b0f19', header: '#0f172a', card: '#0f172a', modal: '#0f172a', footer: '#070a12', btnBg: '#1e293b', btnText: '#f1f5f9', searchBg: '#020617', searchText: '#f1f5f9' },
-            { id: 'emerald', name: 'Emerald', accent: '#10b981', hover: '#059669', bg: '#061a14', header: '#0a2920', card: '#0a2920', modal: '#0a2920', footer: '#04120e', btnBg: '#0f382c', btnText: '#ecfdf5', searchBg: '#041812', searchText: '#ecfdf5' },
-            { id: 'ruby', name: 'Crimson', accent: '#f43f5e', hover: '#e11d48', bg: '#18070a', header: '#260b10', card: '#260b10', modal: '#260b10', footer: '#100406', btnBg: '#3b1219', btnText: '#fff1f2', searchBg: '#1a0609', searchText: '#fff1f2' },
-            { id: 'amber', name: 'Cyber Amber', accent: '#f59e0b', hover: '#d97706', bg: '#171004', header: '#261a06', card: '#261a06', modal: '#261a06', footer: '#0f0a02', btnBg: '#3b280a', btnText: '#fffbeb', searchBg: '#1a1002', searchText: '#fffbeb' },
-            { id: 'cyan', name: 'Neon Cyan', accent: '#06b6d4', hover: '#0891b2', bg: '#05181c', header: '#09272e', card: '#09272e', modal: '#09272e', footer: '#031013', btnBg: '#0e3a45', btnText: '#ecfeff', searchBg: '#03171c', searchText: '#ecfeff' },
-            { id: 'purple', name: 'Amethyst', accent: '#a855f7', hover: '#9333ea', bg: '#12081c', header: '#1d0d2e', card: '#1d0d2e', modal: '#1d0d2e', footer: '#0b0512', btnBg: '#2c1445', btnText: '#faf5ff', searchBg: '#12071e', searchText: '#faf5ff' },
-            { id: 'pink', name: 'Hot Pink', accent: '#ec4899', hover: '#db2777', bg: '#1c0814', header: '#2d0d20', card: '#2d0d20', modal: '#2d0d20', footer: '#12050d', btnBg: '#42132f', btnText: '#fdf2f8', searchBg: '#190612', searchText: '#fdf2f8' },
-            { id: 'dark', name: 'OLED Black', accent: '#64748b', hover: '#475569', bg: '#000000', header: '#09090b', card: '#09090b', modal: '#09090b', footer: '#000000', btnBg: '#18181b', btnText: '#f4f4f5', searchBg: '#09090b', searchText: '#f4f4f5' }
-        ];
+       const COLOR_PRESETS = [
+    { id: 'light', name: 'LIGHT_DEFAULT_THEME', accent: '#3F51B5', hover: '#303F9F', bg: '#FAFAFA', header: '#3F51B5' },
+    { id: 'dark', name: 'DARK_DEFAULT_THEME', accent: '#7986CB', hover: '#9FA8DA', bg: '#121212', header: '#283593' },
+    { id: 'indigoc', name: 'DEFAULT_THEME (Classic)', accent: '#6366f1', hover: '#4f46e5', bg: '#0b0f19', header: '#0f172a' },
+    { id: 'completedark', name: 'Completely Dark', accent: '#7986CB', hover: '#9FA8DA', bg: '#121212', header: '#1E1E1E' },
+    { id: 'emerald', name: 'Emerald', accent: '#10b981', hover: '#059669', bg: '#061a14', header: '#0a2920' },
+    { id: 'ruby', name: 'Crimson', accent: '#f43f5e', hover: '#e11d48', bg: '#18070a', header: '#260b10' },
+    { id: 'amber', name: 'Cyber Amber', accent: '#f59e0b', hover: '#d97706', bg: '#171004', header: '#261a06' },
+    { id: 'cyanc', name: 'Neon Cyan (Classic)', accent: '#06b6d4', hover: '#0891b2', bg: '#05181c', header: '#09272e' },
+    { id: 'purplec', name: 'Amethyst (Classic)', accent: '#a855f7', hover: '#9333ea', bg: '#12081c', header: '#1d0d2e' },
+    { id: 'pinkc', name: 'Hot Pink (Classic)', accent: '#ec4899', hover: '#db2777', bg: '#1c0814', header: '#2d0d20' },
+    { id: 'redark', name: 'RedARK', accent: '#ff0004', hover: '#9FA8DA', bg: '#260101', header: '#ad0205' },
+    { id: 'blulovers', name: 'Blulovers', accent: '#216fff', hover: '#9FA8DA', bg: '#00129e', header: '#0b00de' },
+    { id: 'oled', name: 'OLED Black', accent: '#000000', hover: '#000000', bg: '#000000', header: '#000000' },
+    { id: 'purple', name: 'Just Purple', accent: '#9d00ff', hover: '#000000', bg: '#1f0033', header: '#5a0091' },
+    { id: 'ocean', name: 'Ocean Blue', accent: '#0ea5e9', hover: '#0284c7', bg: '#06131f', header: '#0b2235' },
+    { id: 'teal', name: 'Deep Teal', accent: '#14b8a6', hover: '#0d9488', bg: '#041714', header: '#082923' },
+    { id: 'forest', name: 'Forest', accent: '#22c55e', hover: '#16a34a', bg: '#06140b', header: '#0b2514' },
+    { id: 'lime', name: 'Lime', accent: '#84cc16', hover: '#65a30d', bg: '#101804', header: '#1b2907' },
+    { id: 'orange', name: 'Solar Orange', accent: '#f97316', hover: '#ea580c', bg: '#1a0b03', header: '#2a1407' },
+    { id: 'gold', name: 'Golden', accent: '#eab308', hover: '#ca8a04', bg: '#181303', header: '#292006' },
+    { id: 'magenta', name: 'Magenta', accent: '#d946ef', hover: '#c026d3', bg: '#18051b', header: '#29092e' },
+    { id: 'violet', name: 'Deep Violet', accent: '#8b5cf6', hover: '#7c3aed', bg: '#0e071a', header: '#1b0d30' },
+    { id: 'indigo', name: 'Deep Indigo', accent: '#4f46e5', hover: '#4338ca', bg: '#07091c', header: '#10133b' },
+    { id: 'sky', name: 'Sky', accent: '#38bdf8', hover: '#0ea5e9', bg: '#06141d', header: '#0b2533' },
+    { id: 'ice', name: 'Ice Blue', accent: '#67e8f9', hover: '#22d3ee', bg: '#051417', header: '#09272c' },
+    { id: 'mint', name: 'Mint', accent: '#34d399', hover: '#10b981', bg: '#051610', header: '#09281d' },
+    { id: 'rose', name: 'Rose', accent: '#fb7185', hover: '#f43f5e', bg: '#1a070b', header: '#2c0d13' },
+    { id: 'lavender', name: 'Lavender', accent: '#c084fc', hover: '#a855f7', bg: '#12091a', header: '#21102f' },
+    { id: 'mono', name: 'Monochrome', accent: '#e5e7eb', hover: '#9ca3af', bg: '#111111', header: '#1c1c1c' },
+    { id: 'slate', name: 'Slate', accent: '#94a3b8', hover: '#64748b', bg: '#0f172a', header: '#1e293b' },
+    { id: 'graphite', name: 'Graphite', accent: '#a1a1aa', hover: '#71717a', bg: '#18181b', header: '#27272a' },
+    { id: 'terminal', name: 'Terminal Green', accent: '#00ff66', hover: '#00cc52', bg: '#020b05', header: '#05170a' },
+    { id: 'matrix', name: 'Matrix', accent: '#00ff00', hover: '#00bb00', bg: '#000900', header: '#001400' },
+    { id: 'cyberblue', name: 'Cyber Blue', accent: '#00aaff', hover: '#0077cc', bg: '#020b14', header: '#051b2b' },
+    { id: 'neonpurple', name: 'Neon Purple', accent: '#bf00ff', hover: '#8f00c7', bg: '#0d0014', header: '#1b0029' },
+    { id: 'midnight', name: 'Midnight', accent: '#60a5fa', hover: '#3b82f6', bg: '#020617', header: '#0f172a' },
+    { id: 'coffee', name: 'Coffee', accent: '#c08457', hover: '#a1623a', bg: '#120c08', header: '#21150e' },
+    { id: 'chocolate', name: 'Chocolate', accent: '#d97706', hover: '#b45309', bg: '#140a04', header: '#241307' },
+    { id: 'sunset', name: 'Sunset', accent: '#fb7185', hover: '#f97316', bg: '#180807', header: '#2a0d0a' },
+    { id: 'aurora', name: 'Aurora', accent: '#2dd4bf', hover: '#06b6d4', bg: '#031313', header: '#082525' },
+    
+    { id: 'coral', name: 'Coral', accent: '#f97316', hover: '#ea580c', bg: '#fff7ed', header: '#fed7aa' },
+    { id: 'peach', name: 'Peach', accent: '#f97316', hover: '#ea580c', bg: '#fffaf5', header: '#ffedd5' },
+    { id: 'aqua', name: 'Aqua', accent: '#0891b2', hover: '#0e7490', bg: '#f0fdfa', header: '#cffafe' },
+    { id: 'spring', name: 'Spring', accent: '#65a30d', hover: '#4d7c0f', bg: '#f7fee7', header: '#ecfccb' },
+    { id: 'paper', name: 'Paper', accent: '#475569', hover: '#334155', bg: '#ffffff', header: '#f1f5f9' },
+    { id: 'silver', name: 'Silver', accent: '#475569', hover: '#334155', bg: '#f8fafc', header: '#e2e8f0' },
+    { id: 'rosepaper', name: 'Rose Paper', accent: '#be123c', hover: '#9f1239', bg: '#fffafa', header: '#ffe4e6' },
+    { id: 'bluloverslight', name: 'Blulovers Light', accent: '#2563eb', hover: '#1d4ed8', bg: '#eff6ff', header: '#bfdbfe' },
+    { id: 'materialblue', name: 'Material Blue', accent: '#1976d2', hover: '#1565c0', bg: '#f5f9ff', header: '#bbdefb' },
+    { id: 'materialgreen', name: 'Material Green', accent: '#388e3c', hover: '#2e7d32', bg: '#f5fbf5', header: '#c8e6c9' },
+    { id: 'materialpurple', name: 'Material Purple', accent: '#7b1fa2', hover: '#6a1b9a', bg: '#fcf5ff', header: '#e1bee7' },
+        // More themes in the RedARK / Blulovers / Just Purple style
+    { id: 'greenark', name: 'GreenARK', accent: '#00ff22', hover: '#00cc1c', bg: '#001a05', header: '#008f16' },
+    { id: 'orangeark', name: 'OrangeARK', accent: '#ff6600', hover: '#cc5200', bg: '#1a0800', header: '#a33f00' },
+    { id: 'yellowark', name: 'YellowARK', accent: '#ffff00', hover: '#cccc00', bg: '#191900', header: '#999900' },
+    { id: 'cyanark', name: 'CyanARK', accent: '#00ffff', hover: '#00cccc', bg: '#001919', header: '#008f8f' },
+    { id: 'pinkark', name: 'PinkARK', accent: '#ff1493', hover: '#cc1075', bg: '#19000d', header: '#990a58' },
+    { id: 'purpleark', name: 'PurpleARK', accent: '#b000ff', hover: '#8c00cc', bg: '#12001a', header: '#690099' },
+
+    { id: 'blulovers2', name: 'Blulovers 2', accent: '#0066ff', hover: '#004dcc', bg: '#001a66', header: '#002bb3' },
+    { id: 'bluloverscyan', name: 'Blulovers Cyan', accent: '#00ccff', hover: '#009dcc', bg: '#001c2b', header: '#004f70' },
+    { id: 'bluloversroyal', name: 'Blulovers Royal', accent: '#3333ff', hover: '#2222cc', bg: '#080833', header: '#111199' },
+    { id: 'bluloversice', name: 'Blulovers Ice', accent: '#66ccff', hover: '#3399cc', bg: '#001a2b', header: '#004466' },
+
+    { id: 'justred', name: 'Just Red', accent: '#ff0033', hover: '#cc0029', bg: '#1a0005', header: '#80001a' },
+    { id: 'justblue', name: 'Just Blue', accent: '#0066ff', hover: '#004dcc', bg: '#000d26', header: '#003399' },
+    { id: 'justgreen', name: 'Just Green', accent: '#00cc44', hover: '#009933', bg: '#001a08', header: '#006622' },
+    { id: 'justorange', name: 'Just Orange', accent: '#ff6600', hover: '#cc5200', bg: '#1a0a00', header: '#993d00' },
+    { id: 'justcyan', name: 'Just Cyan', accent: '#00ccff', hover: '#0099cc', bg: '#00131a', header: '#006680' },
+    { id: 'justpink', name: 'Just Pink', accent: '#ff3399', hover: '#cc287a', bg: '#1a000d', header: '#99005c' },
+    { id: 'justyellow', name: 'Just Yellow', accent: '#ffdd00', hover: '#ccaf00', bg: '#1a1600', header: '#998400' },
+    { id: 'justlime', name: 'Just Lime', accent: '#99ff00', hover: '#7acc00', bg: '#101a00', header: '#669900' },
+
+    { id: 'redlovers', name: 'Redlovers', accent: '#ff1744', hover: '#d50032', bg: '#260006', header: '#b00020' },
+    { id: 'greenlovers', name: 'Greenlovers', accent: '#00e676', hover: '#00b85c', bg: '#002614', header: '#008f4a' },
+    { id: 'purplelovers', name: 'Purplelovers', accent: '#aa00ff', hover: '#8800cc', bg: '#180026', header: '#660099' },
+    { id: 'pinklovers', name: 'Pinklovers', accent: '#ff4081', hover: '#d81b60', bg: '#26000f', header: '#ad124d' },
+    { id: 'orangelovers', name: 'Orangelovers', accent: '#ff6d00', hover: '#e65100', bg: '#261000', header: '#b33f00' },
+
+    { id: 'ultrablue', name: 'UltraBlue', accent: '#0044ff', hover: '#002dcc', bg: '#000a26', header: '#002080' },
+    { id: 'ultrared', name: 'UltraRed', accent: '#ff003c', hover: '#cc0030', bg: '#260006', header: '#990024' },
+    { id: 'ultragreen', name: 'UltraGreen', accent: '#00ff55', hover: '#00cc44', bg: '#00260d', header: '#008f30' },
+    { id: 'ultrapurple', name: 'UltraPurple', accent: '#9900ff', hover: '#7700cc', bg: '#120026', header: '#5c0099' },
+
+    { id: 'royalred', name: 'Royal Red', accent: '#e60026', hover: '#b8001e', bg: '#1a0005', header: '#800013' },
+    { id: 'royalblue', name: 'Royal Blue', accent: '#4169e1', hover: '#3154b3', bg: '#050b26', header: '#182f80' },
+    { id: 'royalpurple', name: 'Royal Purple', accent: '#8000ff', hover: '#6600cc', bg: '#100020', header: '#4d0080' },
+
+    { id: 'electricblue', name: 'Electric Blue', accent: '#00aaff', hover: '#0088cc', bg: '#00101a', header: '#005577' },
+    { id: 'electricred', name: 'Electric Red', accent: '#ff0033', hover: '#cc0029', bg: '#1a0004', header: '#99001f' },
+    { id: 'electricpurple', name: 'Electric Purple', accent: '#cc00ff', hover: '#a300cc', bg: '#16001a', header: '#7a0099' },
+
+    { id: 'hyperblue', name: 'HyperBlue', accent: '#0055ff', hover: '#003dcc', bg: '#000b26', header: '#002a80' },
+    { id: 'hyperred', name: 'HyperRed', accent: '#ff0033', hover: '#cc0029', bg: '#260005', header: '#99001f' },
+    { id: 'hyperpurple', name: 'HyperPurple', accent: '#aa00ff', hover: '#8800cc', bg: '#16001f', header: '#660099' },
+
+    { id: 'pureblue', name: 'Pure Blue', accent: '#0000ff', hover: '#0000cc', bg: '#00001a', header: '#000080' },
+    { id: 'purered', name: 'Pure Red', accent: '#ff0000', hover: '#cc0000', bg: '#1a0000', header: '#800000' },
+    { id: 'puregreen', name: 'Pure Green', accent: '#00ff00', hover: '#00cc00', bg: '#001a00', header: '#008000' },
+    { id: 'purecyan', name: 'Pure Cyan', accent: '#00ffff', hover: '#00cccc', bg: '#001a1a', header: '#008080' },
+
+    { id: 'purplepower', name: 'Purple Power', accent: '#c000ff', hover: '#9900cc', bg: '#16001f', header: '#700099' },
+    { id: 'bluepower', name: 'Blue Power', accent: '#0066ff', hover: '#0052cc', bg: '#000d26', header: '#003d99' },
+    { id: 'redpower', name: 'Red Power', accent: '#ff003d', hover: '#cc0031', bg: '#260006', header: '#990024' },
+    { id: 'greenpower', name: 'Green Power', accent: '#00ff66', hover: '#00cc52', bg: '#00260f', header: '#008f39' },
+];
 
         const LOCAL_STORAGE_FAVS_KEY = 'gplay_favorites_v1';
+        const LOCAL_STORAGE_RECENTS_KEY = 'gplay_recents_v1';
         const LOCAL_STORAGE_THEME_KEY = 'gplay_custom_theme_v3';
+        const LOCAL_STORAGE_BLOCKED_KEY = 'gplay_blocked_ids_v1';
+        const LOCAL_STORAGE_BLOCKED_CAT_KEY = 'gplay_blocked_categories_v1';
 
-        // DEFAULT THEME CONFIG
-        const DEFAULT_THEME = {
-            accent: '#6366f1',
-            hover: '#4f46e5',
-            bg: '#0b0f19',
-            header: '#0f172a',
-            card: '#0f172a',
-            modal: '#0f172a',
-            footer: '#070a12',
-            btnBg: '#1e293b',
-            btnText: '#f1f5f9',
-            searchBg: '#020617',
-            searchText: '#f1f5f9'
-        };
-
-        // Current Theme State
-        let currentTheme = { ...DEFAULT_THEME };
-
-        function getSavedFavoriteIds() {
-            try {
-                const stored = localStorage.getItem(LOCAL_STORAGE_FAVS_KEY);
-                return stored ? JSON.parse(stored) : [];
-            } catch (err) {
-                console.warn('LocalStorage access restricted or unavailable:', err);
-                return [];
+        // --- Admin/School blocking support ---
+        // Games can be hidden in two ways:
+        //  1. URL parameters, e.g. ?block=game-brick,game-fb or ?blockcat=Arcade,Sports
+        //     These are merged into a persisted local block list on first load, so a
+        //     school can set this as the homepage/bookmark URL once and it "sticks"
+        //     in that browser profile from then on (add &unblockall=1 to clear it).
+        //  2. The "Manage Blocked Games" panel (see footer), which edits the same
+        //     persisted list via checkboxes and can generate a shareable block link.
+        function applyBlockParamsFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.has('unblockall')) {
+                saveIds(LOCAL_STORAGE_BLOCKED_KEY, []);
+                saveIds(LOCAL_STORAGE_BLOCKED_CAT_KEY, []);
             }
-        }
-
-        function saveFavoriteIds(favIds) {
-            try {
-                localStorage.setItem(LOCAL_STORAGE_FAVS_KEY, JSON.stringify(favIds));
-            } catch (err) {
-                console.warn('Could not save favorites to localStorage:', err);
-            }
-        }
-
-        function loadSavedTheme() {
-            try {
-                const storedTheme = localStorage.getItem(LOCAL_STORAGE_THEME_KEY);
-                if (storedTheme) {
-                    const parsed = JSON.parse(storedTheme);
-                    currentTheme = { ...DEFAULT_THEME, ...parsed };
+            if (params.has('block')) {
+                const ids = params.get('block').split(',').map(s => s.trim()).filter(Boolean);
+                if (ids.length) {
+                    const existing = getSavedIds(LOCAL_STORAGE_BLOCKED_KEY);
+                    saveIds(LOCAL_STORAGE_BLOCKED_KEY, Array.from(new Set([...existing, ...ids])));
                 }
-            } catch (err) {
-                console.warn('Could not load theme from localStorage:', err);
             }
-            applyTheme(currentTheme, false);
-        }
-
-        function saveTheme(themeObj) {
-            try {
-                localStorage.setItem(LOCAL_STORAGE_THEME_KEY, JSON.stringify(themeObj));
-            } catch (err) {
-                console.warn('Could not save theme to localStorage:', err);
+            if (params.has('blockcat')) {
+                const cats = params.get('blockcat').split(',').map(s => s.trim()).filter(Boolean);
+                if (cats.length) {
+                    const existing = getSavedIds(LOCAL_STORAGE_BLOCKED_CAT_KEY);
+                    saveIds(LOCAL_STORAGE_BLOCKED_CAT_KEY, Array.from(new Set([...existing, ...cats])));
+                }
             }
         }
 
-        // Convert Hex to lighter tint for text highlights
-        function adjustColorBrightness(hex, percent) {
-            const num = parseInt(hex.replace('#',''), 16);
-            const amt = Math.round(2.55 * percent);
-            const R = (num >> 16) + amt;
-            const G = (num >> 8 & 0x00FF) + amt;
-            const B = (num & 0x0000FF) + amt;
-            return '#' + (0x1000000 + (R<255?R<1?0:R:255)*0x10000 + (G<255?G<1?0:G:255)*0x100 + (B<255?B<1?0:B:255)).toString(16).slice(1);
-        }
+        const LIGHT_DEFAULT_THEME = { accent: '#3F51B5', hover: '#303F9F', bg: '#FAFAFA', header: '#3F51B5' };
+        const DARK_DEFAULT_THEME = { accent: '#7986CB', hover: '#9FA8DA', bg: '#121212', header: '#283593' };
 
-        function hexToRgba(hex, alpha) {
-            const c = hex.replace('#', '');
-            const bigint = parseInt(c, 16);
-            const r = (bigint >> 16) & 255;
-            const g = (bigint >> 8) & 255;
-            const b = bigint & 255;
-            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-        }
-
-        // Dynamic theme applicator engine
-        function applyTheme(themeObj, save = true) {
-            currentTheme = { ...themeObj };
-            const root = document.documentElement;
-
-            const accent = currentTheme.accent || DEFAULT_THEME.accent;
-            const hover = currentTheme.hover || adjustColorBrightness(accent, -15);
-            const light = adjustColorBrightness(accent, 25);
-            const bg = currentTheme.bg || DEFAULT_THEME.bg;
-            const headerBg = currentTheme.header || DEFAULT_THEME.header;
-            const cardBg = currentTheme.card || DEFAULT_THEME.card;
-            const modalBg = currentTheme.modal || DEFAULT_THEME.modal;
-            const footerBg = currentTheme.footer || DEFAULT_THEME.footer;
-            const btnBg = currentTheme.btnBg || DEFAULT_THEME.btnBg;
-            const btnText = currentTheme.btnText || DEFAULT_THEME.btnText;
-            const searchBg = currentTheme.searchBg || DEFAULT_THEME.searchBg;
-            const searchText = currentTheme.searchText || DEFAULT_THEME.searchText;
-
-            root.style.setProperty('--color-accent', accent);
-            root.style.setProperty('--color-accent-hover', hover);
-            root.style.setProperty('--color-accent-light', light);
-            root.style.setProperty('--color-accent-glow', hexToRgba(accent, 0.35));
-            root.style.setProperty('--color-accent-subtle', hexToRgba(accent, 0.15));
-            root.style.setProperty('--color-bg', bg);
-            root.style.setProperty('--color-header-bg', headerBg);
-            root.style.setProperty('--color-card-bg', cardBg);
-            root.style.setProperty('--color-modal-bg', modalBg);
-            root.style.setProperty('--color-footer-bg', footerBg);
-            root.style.setProperty('--color-button-bg', btnBg);
-            root.style.setProperty('--color-button-text', btnText);
-            root.style.setProperty('--color-search-bg', searchBg);
-            root.style.setProperty('--color-search-text', searchText);
-
-            document.body.style.backgroundColor = bg;
-
-            // Sync color picker UI inputs
-            syncPickerUI('accentColorPicker', 'accentHexInput', 'previewAccentCircle', accent);
-            syncPickerUI('bgColorPicker', 'bgHexInput', 'previewBgCircle', bg);
-            syncPickerUI('headerColorPicker', 'headerHexInput', 'previewHeaderCircle', headerBg);
-            syncPickerUI('cardColorPicker', 'cardHexInput', 'previewCardCircle', cardBg);
-            syncPickerUI('modalColorPicker', 'modalHexInput', 'previewModalCircle', modalBg);
-            syncPickerUI('footerColorPicker', 'footerHexInput', 'previewFooterCircle', footerBg);
-            syncPickerUI('btnBgColorPicker', 'btnBgHexInput', 'previewBtnBgCircle', btnBg);
-            syncPickerUI('btnTextColorPicker', 'btnTextHexInput', 'previewBtnTextCircle', btnText);
-            syncPickerUI('searchBgColorPicker', 'searchBgHexInput', 'previewSearchBgCircle', searchBg);
-            syncPickerUI('searchTextColorPicker', 'searchTextHexInput', 'previewSearchTextCircle', searchText);
-
-            if (save) {
-                saveTheme(currentTheme);
-            }
-        }
-
-        function syncPickerUI(pickerId, hexId, circleId, hexVal) {
-            const picker = document.getElementById(pickerId);
-            const hexInput = document.getElementById(hexId);
-            const circle = document.getElementById(circleId);
-
-            if (picker) picker.value = hexVal;
-            if (hexInput) hexInput.value = hexVal.toUpperCase();
-            if (circle) circle.style.backgroundColor = hexVal;
-        }
-
-        // Initialize games state with persistent favorite statuses
-        const savedFavIds = getSavedFavoriteIds();
-        let gamesList = HARDCODED_GAMES.map(game => ({
-            ...game,
-            isFavorite: savedFavIds.includes(game.id)
-        }));
-
+        let currentTab = 'all'; 
+        let selectedCategory = 'ALL';
         let searchQuery = '';
         let activeGameId = null;
 
-        // DOM Element References
+        function systemPrefersDark() {
+            return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        }
+
+        function getSystemDefaultTheme() {
+            return systemPrefersDark() ? { ...DARK_DEFAULT_THEME } : { ...LIGHT_DEFAULT_THEME };
+        }
+
+        let currentTheme = getSystemDefaultTheme();
+
+        function getSavedIds(key) {
+            try {
+                const stored = localStorage.getItem(key);
+                return stored ? JSON.parse(stored) : [];
+            } catch (err) { return []; }
+        }
+
+        function saveIds(key, ids) {
+            try { localStorage.setItem(key, JSON.stringify(ids)); } catch (err) {}
+        }
+
+        applyBlockParamsFromURL();
+        const savedFavIds = getSavedIds(LOCAL_STORAGE_FAVS_KEY);
+        const blockedIds = getSavedIds(LOCAL_STORAGE_BLOCKED_KEY);
+        const blockedCats = getSavedIds(LOCAL_STORAGE_BLOCKED_CAT_KEY);
+        let gamesList = HARDCODED_GAMES
+            .filter(game => !blockedIds.includes(game.id) && !blockedCats.includes(game.category || 'Casual'))
+            .map(game => ({
+                ...game,
+                isFavorite: savedFavIds.includes(game.id)
+            }));
+
         let DOM = {};
 
         window.addEventListener('DOMContentLoaded', () => {
             DOM = {
+                mainHeader: document.getElementById('mainHeader'),
                 gamesGrid: document.getElementById('gamesGrid'),
                 emptyState: document.getElementById('emptyState'),
+                emptyStateTitle: document.getElementById('emptyStateTitle'),
+                emptyStateDesc: document.getElementById('emptyStateDesc'),
                 gameCount: document.getElementById('gameCount'),
                 favCount: document.getElementById('favCount'),
                 searchInput: document.getElementById('searchInput'),
@@ -872,63 +742,133 @@
                 toastMsg: document.getElementById('toastMsg'),
                 suggestToggleBtn: document.getElementById('suggestToggleBtn'),
                 suggestDropdown: document.getElementById('suggestDropdown'),
-                suggestChevron: document.getElementById('suggestChevron'),
                 closeSuggestBtn: document.getElementById('closeSuggestBtn'),
-                // Color Picker DOM elements
+                categoriesPanel: document.getElementById('categoriesPanel'),
+                categoryChips: document.getElementById('categoryChips'),
                 colorPickerModal: document.getElementById('colorPickerModal'),
                 closeColorPickerBtn: document.getElementById('closeColorPickerBtn'),
                 resetThemeBtn: document.getElementById('resetThemeBtn'),
                 applyThemeBtn: document.getElementById('applyThemeBtn'),
-                presetsContainer: document.getElementById('presetsContainer')
+                presetsContainer: document.getElementById('presetsContainer'),
+                gameWarningBanner: document.getElementById('gameWarningBanner'),
+                gameWarningTitle: document.getElementById('gameWarningTitle'),
+                gameWarningMessage: document.getElementById('gameWarningMessage'),
+                dismissWarningBtn: document.getElementById('dismissWarningBtn')
             };
 
             loadSavedTheme();
             setupPresetsUI();
+            setupCategoryChips();
             setupEventListeners();
-            setupColorPickerHandlers();
+            setupScrollHideHeader();
             renderGames();
         });
 
-        function setupPresetsUI() {
-            if (!DOM.presetsContainer) return;
-            DOM.presetsContainer.innerHTML = '';
+        /* SMOOTH, NON-JITTERING HEADER HIDE ON SCROLL DOWN */
+        function setupScrollHideHeader() {
+            let lastScrollY = window.scrollY;
+            let accumulatedScroll = 0;
 
-            COLOR_PRESETS.forEach(preset => {
+            window.addEventListener('scroll', () => {
+                if (!DOM.mainHeader) return;
+                const currentScrollY = window.scrollY;
+                const delta = currentScrollY - lastScrollY;
+
+                // Close suggest dropdown if open on scroll
+                if (DOM.suggestDropdown && !DOM.suggestDropdown.classList.contains('hidden')) {
+                    DOM.suggestDropdown.classList.add('hidden');
+                    DOM.suggestDropdown.classList.remove('flex');
+                }
+
+                // If near top of page, always show full header
+                if (currentScrollY <= 50) {
+                    DOM.mainHeader.classList.remove('top-bar-hidden');
+                    accumulatedScroll = 0;
+                    lastScrollY = currentScrollY;
+                    return;
+                }
+
+                // Direction change reset hysteresis
+                if ((delta > 0 && accumulatedScroll < 0) || (delta < 0 && accumulatedScroll > 0)) {
+                    accumulatedScroll = 0;
+                }
+                accumulatedScroll += delta;
+
+                // Require 15px scroll movement before triggering toggle to prevent micro-jitter
+                if (accumulatedScroll > 15) {
+                    DOM.mainHeader.classList.add('top-bar-hidden');
+                } else if (accumulatedScroll < -15) {
+                    DOM.mainHeader.classList.remove('top-bar-hidden');
+                }
+
+                lastScrollY = currentScrollY;
+            }, { passive: true });
+        }
+
+        function switchTab(tabName) {
+            currentTab = tabName;
+            document.querySelectorAll('.md1-tab').forEach(btn => btn.classList.remove('active'));
+            const activeTabBtn = document.getElementById(`tab-${tabName}`);
+            if (activeTabBtn) activeTabBtn.classList.add('active');
+
+            if (DOM.categoriesPanel) {
+                if (tabName === 'categories') {
+                    DOM.categoriesPanel.classList.remove('hidden');
+                } else {
+                    DOM.categoriesPanel.classList.add('hidden');
+                }
+            }
+
+            renderGames();
+        }
+
+        function setupCategoryChips() {
+            if (!DOM.categoryChips) return;
+            const categories = ['ALL', ...new Set(gamesList.map(g => g.category || 'Casual'))];
+            DOM.categoryChips.innerHTML = '';
+
+            categories.forEach(cat => {
                 const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'preset-chip p-2 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-slate-700 flex flex-col items-center justify-center gap-1.5 cursor-pointer';
+                btn.className = `px-3 py-1 text-xs font-semibold rounded-full border transition cursor-pointer ${
+                    selectedCategory === cat 
+                        ? 'bg-[var(--color-accent)] text-white border-transparent md-elevation-1' 
+                        : 'bg-[var(--md-surface-alt)] text-[var(--md-text-secondary)] border-[var(--md-border)] hover:text-[var(--md-text)]'
+                }`;
+                btn.textContent = cat;
                 btn.onclick = () => {
-                    applyTheme({
-                        accent: preset.accent,
-                        hover: preset.hover,
-                        bg: preset.bg,
-                        header: preset.header,
-                        card: preset.card,
-                        modal: preset.modal,
-                        footer: preset.footer,
-                        btnBg: preset.btnBg,
-                        btnText: preset.btnText,
-                        searchBg: preset.searchBg,
-                        searchText: preset.searchText
-                    }, true);
-                    showToast(`Applied preset: ${preset.name}`);
+                    selectedCategory = cat;
+                    setupCategoryChips();
+                    renderGames();
                 };
-
-                btn.innerHTML = `
-                    <div class="w-6 h-6 rounded-full flex items-center justify-center shadow-md border border-slate-700/50" style="background-color: ${preset.accent}">
-                        <div class="w-2.5 h-2.5 rounded-full" style="background-color: ${preset.bg}"></div>
-                    </div>
-                    <span class="text-[10px] font-medium text-slate-300 truncate w-full text-center">${preset.name}</span>
-                `;
-                DOM.presetsContainer.appendChild(btn);
+                DOM.categoryChips.appendChild(btn);
             });
+        }
+
+        function pickRandomGame() {
+            let candidates = [...gamesList];
+
+            if (currentTab === 'favorite') {
+                candidates = candidates.filter(g => g.isFavorite);
+            } else if (currentTab === 'categories' && selectedCategory !== 'ALL') {
+                candidates = candidates.filter(g => (g.category || 'Casual') === selectedCategory);
+            }
+
+            if (candidates.length === 0) {
+                showToast('No games available to pick from!');
+                return;
+            }
+
+            const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+            showToast(`Random Pick: ${chosen.title}`);
+            openGame(chosen.id);
         }
 
         function renderGames() {
             if (!DOM.gamesGrid) return;
             DOM.gamesGrid.innerHTML = '';
 
-            // Filter based on search query
+            const recents = getSavedIds(LOCAL_STORAGE_RECENTS_KEY);
+
             let filtered = gamesList.filter(game => {
                 const query = searchQuery.toLowerCase().trim();
                 const matchesTitle = game.title && game.title.toLowerCase().includes(query);
@@ -936,13 +876,15 @@
                 return matchesTitle || matchesDesc;
             });
 
-            // SORTING: Place favorited games FIRST at the top
-            filtered.sort((a, b) => {
-                if (a.isFavorite === b.isFavorite) return 0;
-                return a.isFavorite ? -1 : 1;
-            });
+            if (currentTab === 'favorite') {
+                filtered = filtered.filter(g => g.isFavorite);
+            } else if (currentTab === 'recent') {
+                filtered = filtered.filter(g => recents.includes(g.id));
+                filtered.sort((a, b) => recents.indexOf(a.id) - recents.indexOf(b.id));
+            } else if (currentTab === 'categories' && selectedCategory !== 'ALL') {
+                filtered = filtered.filter(g => (g.category || 'Casual') === selectedCategory);
+            }
 
-            // Update counter badges
             const totalFavs = gamesList.filter(g => g.isFavorite).length;
             if (DOM.gameCount) DOM.gameCount.textContent = filtered.length;
             if (DOM.favCount) DOM.favCount.textContent = totalFavs;
@@ -951,6 +893,16 @@
                 if (DOM.emptyState) {
                     DOM.emptyState.classList.remove('hidden');
                     DOM.emptyState.classList.add('flex');
+                    if (currentTab === 'favorite') {
+                        DOM.emptyStateTitle.textContent = 'No Favorite Games Yet';
+                        DOM.emptyStateDesc.textContent = 'Click the star icon next to the Play button on any game card to save it here.';
+                    } else if (currentTab === 'recent') {
+                        DOM.emptyStateTitle.textContent = 'No Recently Played Games';
+                        DOM.emptyStateDesc.textContent = 'Play a game and it will show up in your history!';
+                    } else {
+                        DOM.emptyStateTitle.textContent = 'No Games Found';
+                        DOM.emptyStateDesc.textContent = 'Try searching for another keyword or switching categories.';
+                    }
                 }
             } else {
                 if (DOM.emptyState) {
@@ -961,53 +913,47 @@
                 filtered.forEach(game => {
                     const card = document.createElement('div');
                     card.className = `group relative site-card-bg border ${
-                        game.isFavorite ? 'border-amber-500/40 shadow-lg shadow-amber-500/5' : 'border-slate-800'
-                    } rounded-2xl overflow-hidden hover:border-slate-700 hover:shadow-xl transition-all duration-300 flex flex-col`;
+                        game.isFavorite ? 'border-amber-500/40 md-elevation-1' : 'border-[var(--md-border)]'
+                    } rounded overflow-hidden hover:border-[var(--md-border-strong)] hover:md-elevation-2 transition-all duration-300 flex flex-col`;
                     
                     card.innerHTML = `
-                        <!-- Card Thumbnail -->
-                        <div class="relative w-full aspect-square bg-slate-950 overflow-hidden">
+                        <div class="relative w-full aspect-square bg-[var(--md-bg)] overflow-hidden cursor-pointer" onclick="openGame('${game.id}')">
                             <img src="${game.image}" alt="${game.title}" 
                                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                  onerror="this.src='https://placehold.co/600x400/0f172a/94a3b8?text=No+Preview'">
 
-                            <!-- Favorite Badge / Top Pin -->
                             ${game.isFavorite ? `
-                                <div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-amber-500/90 text-slate-950 text-[10px] font-bold tracking-wider uppercase backdrop-blur-md flex items-center gap-1 shadow-md">
-                                    <i class="fa-solid fa-star text-[9px]"></i> Fav
+                                <div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-bold tracking-wider uppercase md-elevation-1 flex items-center gap-1">
+                                    <span class="material-icons text-xs">star</span> Fav
                                 </div>
                             ` : ''}
-
-                            <!-- Play Overlay Button -->
-                            <button onclick="openGame('${game.id}')" 
-                                    class="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 backdrop-blur-[2px] transition-opacity duration-300 flex items-center justify-center cursor-pointer">
-                                <div class="w-12 h-12 rounded-full text-white flex items-center justify-center text-lg shadow-lg transform group-hover:scale-110 transition-transform dynamic-accent-bg dynamic-accent-glow">
-                                    <i class="fa-solid fa-play ml-1"></i>
-                                </div>
-                            </button>
-
-                            <!-- Favorite Toggle Button -->
-                            <button onclick="toggleFavorite(event, '${game.id}')" 
-                                    title="${game.isFavorite ? 'Remove from favorites' : 'Add to favorites'}"
-                                    class="absolute top-2.5 right-2.5 w-8 h-8 rounded-xl ${
-                                        game.isFavorite 
-                                            ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-lg shadow-amber-500/30' 
-                                            : 'bg-slate-950/70 text-slate-400 border-slate-800 hover:text-white hover:bg-slate-900'
-                                    } border backdrop-blur-md flex items-center justify-center transition-all cursor-pointer z-10">
-                                <i class="fa-solid fa-star text-xs"></i>
-                            </button>
                         </div>
 
-                        <!-- Card Body Details -->
-                        <div class="p-3.5 sm:p-4 flex flex-col justify-between flex-1 gap-3">
+                        <div class="p-3.5 flex flex-col justify-between flex-1 gap-3">
                             <div>
-                                <h3 class="font-bold text-slate-100 text-sm sm:text-base group-hover:text-white transition-colors line-clamp-1">${game.title}</h3>
-                                <p class="text-xs text-slate-400 mt-1 line-clamp-2 leading-relaxed">${game.description || 'No description available.'}</p>
+                                <h3 class="font-bold text-[var(--md-text)] text-sm transition-colors line-clamp-1">${game.title}</h3>
+                                <p class="text-xs text-[var(--md-text-secondary)] mt-1 line-clamp-2 leading-relaxed">${game.description || 'No description available.'}</p>
+                                <div class="mt-1.5 flex items-center gap-1 min-w-0">
+                                    <span class="text-[9px] font-mono text-[var(--md-text-faint)] truncate" title="Game ID (use this to block/hide the game)">${game.id}</span>
+                                    <button onclick="copyGameId(event, '${game.id}')" title="Copy Game ID" class="shrink-0 text-[var(--md-text-faint)] hover:text-[var(--md-text)] cursor-pointer">
+                                        <span class="material-icons text-xs align-middle">content_copy</span>
+                                    </button>
+                                </div>
                             </div>
 
-                            <div class="pt-2 border-t border-slate-800/80">
-                                <button onclick="openGame('${game.id}')" class="w-full site-button-bg hover:opacity-90 hover:text-white text-xs font-semibold py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-slate-700/50">
-                                    <i class="fa-solid fa-gamepad"></i> Play Game
+                            <div class="pt-2 border-t border-[var(--md-border)] flex items-center gap-2">
+                                <button onclick="openGame('${game.id}')" class="flex-1 site-button-bg hover:opacity-90 hover:text-[var(--md-text)] text-xs font-semibold py-2 rounded transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-[var(--md-border-strong)]">
+                                    <span class="material-icons text-base">sports_esports</span>
+                                    <span class="uppercase tracking-wide">Play</span>
+                                </button>
+                                <button onclick="toggleFavorite(event, '${game.id}')" 
+                                        title="${game.isFavorite ? 'Remove from favorites' : 'Add to favorites'}"
+                                        class="h-9 w-9 shrink-0 rounded ${
+                                            game.isFavorite 
+                                                ? 'bg-amber-500 text-slate-950 border-amber-400 md-elevation-1' 
+                                                : 'site-button-bg text-[var(--md-text-secondary)] border-[var(--md-border-strong)] hover:text-[var(--md-text)]'
+                                        } border flex items-center justify-center transition-all cursor-pointer">
+                                    <span class="material-icons text-base">${game.isFavorite ? 'star' : 'star_border'}</span>
                                 </button>
                             </div>
                         </div>
@@ -1017,16 +963,124 @@
             }
         }
 
+        // Working copies of the block lists, edited within the modal and only
+        // persisted when the admin clicks "Apply & Reload".
+        let pendingBlockedIds = [];
+        let pendingBlockedCats = [];
+
+        function openBlockManager() {
+            pendingBlockedIds = getSavedIds(LOCAL_STORAGE_BLOCKED_KEY);
+            pendingBlockedCats = getSavedIds(LOCAL_STORAGE_BLOCKED_CAT_KEY);
+            renderBlockManagerLists();
+
+            const modal = document.getElementById('blockManagerModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeBlockManager() {
+            const modal = document.getElementById('blockManagerModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function renderBlockManagerLists() {
+            const catContainer = document.getElementById('blockCatList');
+            const gameContainer = document.getElementById('blockGameList');
+            if (!catContainer || !gameContainer) return;
+
+            const allCategories = [...new Set(HARDCODED_GAMES.map(g => g.category || 'Casual'))];
+
+            catContainer.innerHTML = '';
+            allCategories.forEach(cat => {
+                const isBlocked = pendingBlockedCats.includes(cat);
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = `px-3 py-1 text-xs font-semibold rounded-full border transition cursor-pointer ${
+                    isBlocked
+                        ? 'bg-rose-600 text-white border-transparent'
+                        : 'bg-[var(--md-surface-alt)] text-[var(--md-text-secondary)] border-[var(--md-border)] hover:text-[var(--md-text)]'
+                }`;
+                chip.innerHTML = `<span class="material-icons text-xs align-middle mr-1">${isBlocked ? 'block' : 'category'}</span>${cat}`;
+                chip.onclick = () => {
+                    pendingBlockedCats = isBlocked
+                        ? pendingBlockedCats.filter(c => c !== cat)
+                        : [...pendingBlockedCats, cat];
+                    renderBlockManagerLists();
+                };
+                catContainer.appendChild(chip);
+            });
+
+            gameContainer.innerHTML = '';
+            HARDCODED_GAMES.forEach(game => {
+                const isBlocked = pendingBlockedIds.includes(game.id);
+                const row = document.createElement('label');
+                row.className = 'flex items-center gap-2.5 px-2.5 py-1.5 rounded hover:bg-[var(--md-surface-alt)] cursor-pointer';
+                row.innerHTML = `
+                    <input type="checkbox" class="h-4 w-4 shrink-0 cursor-pointer" ${isBlocked ? 'checked' : ''}>
+                    <span class="text-xs text-[var(--md-text)] flex-1 truncate">${game.title}</span>
+                    <span class="text-[10px] font-mono text-[var(--md-text-faint)] shrink-0">${game.id}</span>
+                `;
+                row.querySelector('input').addEventListener('change', (e) => {
+                    pendingBlockedIds = e.target.checked
+                        ? [...pendingBlockedIds, game.id]
+                        : pendingBlockedIds.filter(i => i !== game.id);
+                });
+                gameContainer.appendChild(row);
+            });
+        }
+
+        function clearAllBlocks() {
+            pendingBlockedIds = [];
+            pendingBlockedCats = [];
+            renderBlockManagerLists();
+            showToast('All blocks cleared (click Apply & Reload to save)');
+        }
+
+        function copyBlockLink() {
+            const url = new URL(window.location.href);
+            url.search = '';
+            if (pendingBlockedIds.length) url.searchParams.set('block', pendingBlockedIds.join(','));
+            if (pendingBlockedCats.length) url.searchParams.set('blockcat', pendingBlockedCats.join(','));
+            const link = url.toString();
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(link)
+                    .then(() => showToast('Block link copied to clipboard'))
+                    .catch(() => showToast(link));
+            } else {
+                showToast(link);
+            }
+        }
+
+        function applyBlockChangesAndReload() {
+            saveIds(LOCAL_STORAGE_BLOCKED_KEY, pendingBlockedIds);
+            saveIds(LOCAL_STORAGE_BLOCKED_CAT_KEY, pendingBlockedCats);
+            window.location.reload();
+        }
+
+        function copyGameId(e, id) {
+            e.stopPropagation();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(id)
+                    .then(() => showToast(`Copied Game ID: ${id}`))
+                    .catch(() => showToast(`Game ID: ${id}`));
+            } else {
+                showToast(`Game ID: ${id}`);
+            }
+        }
+
         function toggleFavorite(e, id) {
             e.stopPropagation();
             const game = gamesList.find(g => g.id === id);
-            
             if (game) {
                 game.isFavorite = !game.isFavorite;
-                
                 const updatedFavIds = gamesList.filter(g => g.isFavorite).map(g => g.id);
-                saveFavoriteIds(updatedFavIds);
-
+                saveIds(LOCAL_STORAGE_FAVS_KEY, updatedFavIds);
                 renderGames();
                 showToast(game.isFavorite ? `Added "${game.title}" to Favorites` : `Removed "${game.title}" from Favorites`);
             }
@@ -1037,6 +1091,12 @@
             if (!game || !DOM.gamePlayerModal) return;
 
             activeGameId = game.id;
+            
+            let recents = getSavedIds(LOCAL_STORAGE_RECENTS_KEY);
+            recents = recents.filter(item => item !== id);
+            recents.unshift(id);
+            saveIds(LOCAL_STORAGE_RECENTS_KEY, recents);
+
             if (DOM.activeGameTitle) DOM.activeGameTitle.textContent = game.title;
 
             if (DOM.iframeLoader) {
@@ -1054,6 +1114,8 @@
                 };
             }
 
+            showGameWarnings(checkGameWarning(game));
+
             DOM.gamePlayerModal.classList.remove('hidden');
             DOM.gamePlayerModal.classList.add('flex', 'modal-animate-in');
             document.body.style.overflow = 'hidden';
@@ -1061,22 +1123,34 @@
 
         function closeGame() {
             if (document.fullscreenElement || document.webkitFullscreenElement) {
-                if (document.exitFullscreen) {
-                    document.exitFullscreen();
-                } else if (document.webkitExitFullscreen) {
-                    document.webkitExitFullscreen();
-                }
+                if (document.exitFullscreen) document.exitFullscreen();
             }
-
             if (DOM.gamePlayerModal) {
                 DOM.gamePlayerModal.classList.add('hidden');
                 DOM.gamePlayerModal.classList.remove('flex', 'modal-animate-in');
             }
-            if (DOM.gameIframe) {
-                DOM.gameIframe.src = 'about:blank';
-            }
+            if (DOM.gameIframe) DOM.gameIframe.src = 'about:blank';
             activeGameId = null;
             document.body.style.overflow = '';
+            hideGameWarnings();
+        }
+
+        // Render the first warning (if any) into the banner and show/hide it accordingly
+        function showGameWarnings(warnings) {
+            if (!DOM.gameWarningBanner) return;
+            if (!warnings || warnings.length === 0) {
+                hideGameWarnings();
+                return;
+            }
+            const first = warnings[0];
+            if (DOM.gameWarningTitle) DOM.gameWarningTitle.textContent = first.title || '';
+            if (DOM.gameWarningMessage) DOM.gameWarningMessage.textContent = first.message || '';
+            DOM.gameWarningBanner.classList.remove('hidden');
+        }
+
+        function hideGameWarnings() {
+            if (!DOM.gameWarningBanner) return;
+            DOM.gameWarningBanner.classList.add('hidden');
         }
 
         function reloadGame() {
@@ -1085,6 +1159,8 @@
                 DOM.iframeLoader.classList.remove('hidden');
                 DOM.iframeLoader.classList.add('flex');
             }
+            const game = gamesList.find(g => g.id === activeGameId);
+            if (game) showGameWarnings(checkGameWarning(game));
             DOM.gameIframe.src = DOM.gameIframe.src;
             showToast('Reloading game frame...');
         }
@@ -1092,133 +1168,67 @@
         function toggleFullscreen() {
             if (!DOM.iframeWrapper) return;
             if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-                if (DOM.iframeWrapper.requestFullscreen) {
-                    DOM.iframeWrapper.requestFullscreen();
-                } else if (DOM.iframeWrapper.webkitRequestFullscreen) {
-                    DOM.iframeWrapper.webkitRequestFullscreen();
-                }
+                if (DOM.iframeWrapper.requestFullscreen) DOM.iframeWrapper.requestFullscreen();
             } else {
-                if (document.exitFullscreen) {
-                    document.exitFullscreen();
-                } else if (document.webkitExitFullscreen) {
-                    document.webkitExitFullscreen();
-                }
+                if (document.exitFullscreen) document.exitFullscreen();
             }
         }
 
         document.addEventListener('fullscreenchange', handleFullscreenUI);
-        document.addEventListener('webkitfullscreenchange', handleFullscreenUI);
-
         function handleFullscreenUI() {
             const isFS = !!(document.fullscreenElement || document.webkitFullscreenElement);
             const icon = document.getElementById('fullscreenIcon');
             const text = document.getElementById('fullscreenText');
-
             if (icon && text) {
-                if (isFS) {
-                    icon.className = 'fa-solid fa-compress';
-                    text.textContent = 'Exit Fullscreen';
-                } else {
-                    icon.className = 'fa-solid fa-expand';
-                    text.textContent = 'Fullscreen';
-                }
+                icon.textContent = isFS ? 'fullscreen_exit' : 'fullscreen';
+                text.textContent = isFS ? 'Exit Fullscreen' : 'Fullscreen';
             }
         }
 
-        function bindColorPickerInput(pickerId, hexId, keyName) {
-            const picker = document.getElementById(pickerId);
-            const hexInput = document.getElementById(hexId);
-
-            if (!picker || !hexInput) return;
-
-            picker.addEventListener('input', (e) => {
-                const val = e.target.value;
-                hexInput.value = val.toUpperCase();
-                const newTheme = { ...currentTheme, [keyName]: val };
-                if (keyName === 'accent') {
-                    newTheme.hover = adjustColorBrightness(val, -15);
-                }
-                applyTheme(newTheme, true);
-            });
-
-            hexInput.addEventListener('change', (e) => {
-                let val = e.target.value.trim();
-                if (!val.startsWith('#')) val = '#' + val;
-                if (/^#([0-9A-F]{3}){1,2}$/i.test(val)) {
-                    picker.value = val;
-                    const newTheme = { ...currentTheme, [keyName]: val };
-                    if (keyName === 'accent') {
-                        newTheme.hover = adjustColorBrightness(val, -15);
-                    }
-                    applyTheme(newTheme, true);
-                }
+        function setupPresetsUI() {
+            if (!DOM.presetsContainer) return;
+            DOM.presetsContainer.innerHTML = '';
+            COLOR_PRESETS.forEach(preset => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'preset-chip p-2 rounded bg-[var(--md-scrim)] border border-[var(--md-border)] hover:border-[var(--md-border-strong)] flex flex-col items-center justify-center gap-1.5 cursor-pointer';
+                btn.onclick = () => {
+                    applyTheme(preset, true);
+                    showToast(`Applied preset: ${preset.name}`);
+                };
+                btn.innerHTML = `
+                    <div class="w-6 h-6 rounded-full flex items-center justify-center border" style="background-color: ${preset.accent}">
+                        <div class="w-2.5 h-2.5 rounded-full" style="background-color: ${preset.bg}"></div>
+                    </div>
+                    <span class="text-[10px] font-medium text-[var(--md-text)] truncate w-full text-center">${preset.name}</span>
+                `;
+                DOM.presetsContainer.appendChild(btn);
             });
         }
 
-        function setupColorPickerHandlers() {
-            // Secret keyboard trigger for '~' key
-            window.addEventListener('keydown', (e) => {
-                if (e.key === '~' || (e.key === '`' && e.shiftKey) || (e.code === 'Backquote' && e.shiftKey)) {
-                    const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
-                    if (activeTag === 'input' || activeTag === 'textarea') {
-                        e.preventDefault();
-                    }
-                    toggleColorPickerModal();
+        function loadSavedTheme() {
+            try {
+                const storedTheme = localStorage.getItem(LOCAL_STORAGE_THEME_KEY);
+                if (storedTheme) {
+                    currentTheme = { ...getSystemDefaultTheme(), ...JSON.parse(storedTheme) };
                 }
-            });
-
-            if (DOM.closeColorPickerBtn) {
-                DOM.closeColorPickerBtn.addEventListener('click', closeColorPickerModal);
-            }
-
-            if (DOM.applyThemeBtn) {
-                DOM.applyThemeBtn.addEventListener('click', () => {
-                    closeColorPickerModal();
-                    showToast('Custom theme saved!');
-                });
-            }
-
-            if (DOM.resetThemeBtn) {
-                DOM.resetThemeBtn.addEventListener('click', () => {
-                    applyTheme(DEFAULT_THEME, true);
-                    showToast('Reset theme to default Indigo');
-                });
-            }
-
-            // Realtime Color Pickers for all surface background layers & interactive elements
-            bindColorPickerInput('accentColorPicker', 'accentHexInput', 'accent');
-            bindColorPickerInput('bgColorPicker', 'bgHexInput', 'bg');
-            bindColorPickerInput('headerColorPicker', 'headerHexInput', 'header');
-            bindColorPickerInput('cardColorPicker', 'cardHexInput', 'card');
-            bindColorPickerInput('modalColorPicker', 'modalHexInput', 'modal');
-            bindColorPickerInput('footerColorPicker', 'footerHexInput', 'footer');
-            bindColorPickerInput('btnBgColorPicker', 'btnBgHexInput', 'btnBg');
-            bindColorPickerInput('btnTextColorPicker', 'btnTextHexInput', 'btnText');
-            bindColorPickerInput('searchBgColorPicker', 'searchBgHexInput', 'searchBg');
-            bindColorPickerInput('searchTextColorPicker', 'searchTextHexInput', 'searchText');
+            } catch (err) {}
+            document.documentElement.classList.toggle('dark', systemPrefersDark());
+            applyTheme(currentTheme, false);
         }
 
-        function toggleColorPickerModal() {
-            if (!DOM.colorPickerModal) return;
-            const isHidden = DOM.colorPickerModal.classList.contains('hidden');
-            if (isHidden) {
-                openColorPickerModal();
-            } else {
-                closeColorPickerModal();
+        function applyTheme(themeObj, save = true) {
+            currentTheme = { ...themeObj };
+            const root = document.documentElement;
+            root.style.setProperty('--color-accent', currentTheme.accent || LIGHT_DEFAULT_THEME.accent);
+            root.style.setProperty('--color-accent-hover', currentTheme.hover || LIGHT_DEFAULT_THEME.hover);
+            root.style.setProperty('--color-bg', currentTheme.bg || LIGHT_DEFAULT_THEME.bg);
+            root.style.setProperty('--md-bar-bg', currentTheme.header || LIGHT_DEFAULT_THEME.header);
+            document.body.style.backgroundColor = currentTheme.bg || LIGHT_DEFAULT_THEME.bg;
+
+            if (save) {
+                try { localStorage.setItem(LOCAL_STORAGE_THEME_KEY, JSON.stringify(currentTheme)); } catch (err) {}
             }
-        }
-
-        function openColorPickerModal() {
-            if (!DOM.colorPickerModal) return;
-            DOM.colorPickerModal.classList.remove('hidden');
-            DOM.colorPickerModal.classList.add('flex');
-            showToast('Opened Color Customizer');
-        }
-
-        function closeColorPickerModal() {
-            if (!DOM.colorPickerModal) return;
-            DOM.colorPickerModal.classList.add('hidden');
-            DOM.colorPickerModal.classList.remove('flex');
         }
 
         function setupEventListeners() {
@@ -1231,69 +1241,75 @@
             if (DOM.mobileSearchInput) DOM.mobileSearchInput.addEventListener('input', handleSearch);
 
             if (DOM.closeGameBtn) DOM.closeGameBtn.addEventListener('click', closeGame);
+            if (DOM.dismissWarningBtn) DOM.dismissWarningBtn.addEventListener('click', hideGameWarnings);
             if (DOM.reloadGameBtn) DOM.reloadGameBtn.addEventListener('click', reloadGame);
             if (DOM.fullscreenGameBtn) DOM.fullscreenGameBtn.addEventListener('click', toggleFullscreen);
 
-            // Suggest Game Dropdown handlers
             if (DOM.suggestToggleBtn && DOM.suggestDropdown) {
                 DOM.suggestToggleBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
                     const isHidden = DOM.suggestDropdown.classList.contains('hidden');
                     if (isHidden) {
-                        openSuggestMenu();
+                        DOM.suggestDropdown.classList.remove('hidden');
+                        DOM.suggestDropdown.classList.add('flex');
                     } else {
-                        closeSuggestMenu();
+                        DOM.suggestDropdown.classList.add('hidden');
+                        DOM.suggestDropdown.classList.remove('flex');
                     }
                 });
 
                 if (DOM.closeSuggestBtn) {
-                    DOM.closeSuggestBtn.addEventListener('click', closeSuggestMenu);
+                    DOM.closeSuggestBtn.addEventListener('click', () => {
+                        DOM.suggestDropdown.classList.add('hidden');
+                        DOM.suggestDropdown.classList.remove('flex');
+                    });
                 }
+            }
 
-                document.addEventListener('click', (e) => {
-                    if (DOM.suggestDropdown && !DOM.suggestDropdown.contains(e.target) && !DOM.suggestToggleBtn.contains(e.target)) {
-                        closeSuggestMenu();
-                    }
+            if (DOM.closeColorPickerBtn) DOM.closeColorPickerBtn.addEventListener('click', closeColorPickerModal);
+            if (DOM.applyThemeBtn) DOM.applyThemeBtn.addEventListener('click', closeColorPickerModal);
+            if (DOM.resetThemeBtn) {
+                DOM.resetThemeBtn.addEventListener('click', () => {
+                    try { localStorage.removeItem(LOCAL_STORAGE_THEME_KEY); } catch (err) {}
+                    applyTheme(getSystemDefaultTheme(), false);
+                    showToast('Reset to default theme');
                 });
             }
 
             window.addEventListener('keydown', (e) => {
+                if (e.key === '~' || (e.key === '`' && e.shiftKey)) {
+                    toggleColorPickerModal();
+                }
                 if (e.key === 'Escape') {
-                    if (DOM.colorPickerModal && !DOM.colorPickerModal.classList.contains('hidden')) {
-                        closeColorPickerModal();
-                        return;
-                    }
-                    if (DOM.suggestDropdown && !DOM.suggestDropdown.classList.contains('hidden')) {
-                        closeSuggestMenu();
-                    }
-                    if (DOM.gamePlayerModal && !DOM.gamePlayerModal.classList.contains('hidden')) {
-                        closeGame();
-                    }
+                    closeColorPickerModal();
+                    closeBlockManager();
+                    closeGame();
                 }
             });
         }
 
-        function openSuggestMenu() {
-            if (!DOM.suggestDropdown) return;
-            DOM.suggestDropdown.classList.remove('hidden');
-            DOM.suggestDropdown.classList.add('flex');
-            if (DOM.suggestChevron) DOM.suggestChevron.classList.add('rotate-180');
+        function toggleColorPickerModal() {
+            if (!DOM.colorPickerModal) return;
+            const isHidden = DOM.colorPickerModal.classList.contains('hidden');
+            if (isHidden) {
+                DOM.colorPickerModal.classList.remove('hidden');
+                DOM.colorPickerModal.classList.add('flex');
+            } else {
+                closeColorPickerModal();
+            }
         }
 
-        function closeSuggestMenu() {
-            if (!DOM.suggestDropdown) return;
-            DOM.suggestDropdown.classList.add('hidden');
-            DOM.suggestDropdown.classList.remove('flex');
-            if (DOM.suggestChevron) DOM.suggestChevron.classList.remove('rotate-180');
+        function closeColorPickerModal() {
+            if (!DOM.colorPickerModal) return;
+            DOM.colorPickerModal.classList.add('hidden');
+            DOM.colorPickerModal.classList.remove('flex');
         }
 
         function showToast(msg) {
             if (!DOM.toast || !DOM.toastMsg) return;
             DOM.toastMsg.textContent = msg;
-
             DOM.toast.classList.remove('translate-y-20', 'opacity-0');
             DOM.toast.classList.add('translate-y-0', 'opacity-100');
-
             setTimeout(() => {
                 if (DOM.toast) {
                     DOM.toast.classList.remove('translate-y-0', 'opacity-100');
@@ -1301,6 +1317,55 @@
                 }
             }, 3000);
         }
+
+        // Check for game warnings before loading
+        function checkGameWarning(game) {
+            // Warning patterns for school-safe games
+            const warnings = [];
+
+
+            // Check for SWF/Flash games (legacy content)
+            if (game.url.includes('smb') || game.url.includes('ruffle')) {
+                warnings.push({
+                    type: 'warning',
+                    title: 'May not be approved',
+                    message: 'Your school may not be okay with this game. Take caution when playing.'
+                });
+            }
+            if (game.url.includes('no-vc') || game.url.includes('ruffle')) {
+                warnings.push({
+                    type: 'warning',
+                    title: 'Not official',
+                    message: 'This is not the official game, but it is very close. But try it, do not just leave, lol.'
+                });
+            }
+            if (game.url.includes('no-sc') || game.url.includes('ruffle')) {
+                warnings.push({
+                    type: 'warning',
+                    title: 'Not official',
+                    message: 'This is not the official game, but it is sorta close. But try it, do not just leave, lol.'
+                });
+            }
+            if (game.url.includes('1375829853') || game.url.includes('ruffle')) {
+                warnings.push({
+                    type: 'warning',
+                    title: 'Not official',
+                    message: 'This is not the official game, but it is sorta close. It only has the first 20 levels and this is a temporary version. But try it, do not just leave, lol.'
+                });
+            }
+
+
+            return warnings;
+        }
+
+        // Sticky Banner JavaScript - Load dynamically if not present
+        (function() {
+            var script = document.createElement('script');
+            script.src = './stickyBanner.js';
+            script.async = true;
+            script.defer = true;
+            document.head.appendChild(script);
+        })();
     </script>
 </body>
 </html>
