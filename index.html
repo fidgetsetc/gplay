@@ -309,6 +309,8 @@
                     <span class="material-icons text-lg text-amber-300">casino</span>
                     <span>I Can't Pick</span>
                 </button>
+<br>
+                <p>We do not condone playing on this site without permission to have free time. Your school can likely see what you do.</p>
             </div>
         </nav>
     </header>
@@ -503,15 +505,15 @@
 
     <script>
         const HARDCODED_GAMES = [
-            { id: 'activity-rate', title: 'Rate games', description: 'Let us know what games you like and dislike.', category: 'Activity', url: 'https://docs.google.com/forms/d/e/1FAIpQLSeK8b1Rw187qfwDoeU6rtBYzJ3c5f5h4o1GMlNrhKDMEodpfA/viewform?usp=header', image: './img/rate.png' },
-            { id: 'game-brick', title: 'Brick', description: 'Throw bricks at bricked tablets.', category: 'Arcade', url: './html/brick/index.html?x=1', image: './img/brick.png' },
-            { id: 'game-brickplus', title: 'Brick Plus', description: 'Throw bricks at bricked tablets. PLUS.', category: 'Arcade', url: './html/brickplus/index.html?x=1', image: './img/brickplus.png' },
+            { id: 'activity-rate', title: 'Review center', description: 'Review the site content and suggest non-games', category: 'Activity', url: 'https://docs.google.com/forms/d/e/1FAIpQLSeK8b1Rw187qfwDoeU6rtBYzJ3c5f5h4o1GMlNrhKDMEodpfA/viewform?usp=header', image: './img/rate.png' },
+            { id: 'game-brick', title: 'Brick', description: 'Throw bricks at bricked tablets.', category: 'Arcade', url: './html/brick/index.html?basic', image: './img/brick.png' },
+            { id: 'game-brickplus', title: 'Brick Plus', description: 'Throw bricks at bricked tablets. PLUS.', category: 'Arcade', url: './html/brickplus/index.html?basic', image: './img/brickplus.png' },
             { id: 'game-bp', title: 'Bad Piggies', description: 'Build contraptions to get to the end.', category: 'Puzzle', url: './html/bp/index.html', image: './img/bp.webp' },
             { id: 'game-ctr', title: 'Cut The Rope', description: 'Cut some ropes and feed Om Nom candy!', category: 'Puzzle', url: './html/scratchget/index.html?id=1375829853', image: './img/ctr.png' },
             { id: 'game-sm', title: 'Slice Master', description: 'Become the master of slicing.', category: 'Casual', url: './html/sm/index.html', image: './img/sm.png' },
             { id: 'game-fb', title: 'Flappy Bird', description: 'Flap! Flap! Flap thru pipes!', category: 'Arcade', url: './html/scratchget/index.html?id=1376043784', image: './img/fb.jpg' },
             { id: 'game-bb2', title: 'Block Blast', description: 'Place blocks and match to edges.', category: 'Puzzle', url: './html/scratchget/index.html?id=1109852074', image: './img/bb.webp' },
-            { id: 'game-dd4', title: 'Droistroy 4', description: 'Wreck Android 4. But not with malware!', category: 'Arcade', url: './html/dd4/index.html?x=1', image: './img/dd4.png' },
+            { id: 'game-dd4', title: 'Droistroy 4', description: 'Wreck Android 4. But not with malware!', category: 'Arcade', url: './html/dd4/index.html?basic', image: './img/dd4.png' },
             { id: 'game-abswf', title: 'Angry Birds', description: 'Fling birds at pigs. Simple.', category: 'Puzzle', url: './html/ab/index.html', image: './img/ab.webp' },
             { id: 'game-cc1', title: 'Cookie Clicker', description: 'The official Cookie Clicker game.', category: 'Casual', url: './html/duckget/index.html#/class/cookie-clicker', image: './img/cc1.webp' },
             { id: 'game-gd', title: 'Geometry Dash', description: 'Dash thru obstacles, but do not hit them!', category: 'Action', url: './html/gd/index.html?no-vc', image: './img/gd.png' },
@@ -1351,6 +1353,20 @@
                     type: 'warning',
                     title: 'Not official',
                     message: 'This is not the official game, but it is sorta close. It only has the first 20 levels and this is a temporary version. But try it, do not just leave, lol.'
+                });
+            }
+            if (game.url.includes('basic') || game.url.includes('ruffle')) {
+                warnings.push({
+                    type: 'warning',
+                    title: 'Basic',
+                    message: 'Based on recent feedback, this game has not been rated well. It is basic. You can try it though.'
+                });
+            }
+            if (game.url.includes('gle.com/forms/d/e/1FAIpQLSeK8b1Rw187qfwD') || game.url.includes('ruffle')) {
+                warnings.push({
+                    type: 'info',
+                    title: 'Thank you',
+                    message: 'This is the review center. Your feedback could change what this site has. :)'
                 });
             }
 
