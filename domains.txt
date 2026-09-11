@@ -1,4 +1,3 @@
-gplay.101satx.xyz
 gplay.surge.sh
 gplay-1.surge.sh
 gplay-2.surge.sh

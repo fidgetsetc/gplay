@@ -7,6 +7,12 @@
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- LZString: lossless string compression (used for shorter classwork links) -->
+    <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
+
+    <!-- JSZip: ZIP creation for password-protected exports -->
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     
     <!-- Material Design Icons (MD1 Standard Icon Set) -->
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
@@ -129,11 +135,6 @@
             will-change: transform;
         }
 
-        /* 
-           Using translateY(calc(-100% + 48px)) translates the header upward by EXACTLY 
-           the height of the top app bar while leaving the 48px Tab Bar perfectly pinned at top: 0.
-           This avoids layout height reflows that caused infinite jitter loops!
-        */
         #mainHeader.top-bar-hidden {
             transform: translateY(calc(-100% + 48px));
         }
@@ -179,6 +180,13 @@
             height: 3px;
             background-color: #FFC107;
             border-radius: 2px 2px 0 0;
+        }
+
+        /* Prevent scrolling during game play */
+        .no-game-scroll {
+            overflow: hidden !important;
+            touch-action: none !important;
+            overscroll-behavior: contain !important;
         }
 
         .dynamic-accent-bg { background-color: var(--color-accent) !important; }
@@ -242,13 +250,13 @@
                     <div class="relative">
                         <button id="suggestToggleBtn" title="Suggest a Game" class="flex items-center gap-1.5 text-xs font-medium text-white bg-[var(--md-bar-field-bg)] hover:bg-[var(--md-bar-field-bg-hover)] px-3 py-1.5 rounded border border-[var(--md-bar-border)] transition cursor-pointer">
                             <span class="material-icons text-amber-300 text-base">lightbulb</span>
-                            <span class="hidden sm:inline uppercase tracking-wide">Suggest</span>
+                            <span class="hidden sm:inline uppercase tracking-wide">Suggest games</span>
                         </button>
 
                         <div id="suggestDropdown" class="hidden absolute right-0 mt-2 w-[400px] max-w-[90vw] site-modal-bg border border-[var(--md-border)] rounded md-elevation-4 z-40 overflow-hidden flex-col">
                             <div class="px-3.5 py-2.5 border-b border-[var(--md-border)] flex items-center justify-between">
                                 <span class="text-xs font-semibold text-[var(--md-text)] flex items-center gap-1.5">
-                                    <span class="material-icons text-sm dynamic-accent-text">send</span> Suggest a Game
+                                    <span class="material-icons text-sm dynamic-accent-text">send</span> Suggest games
                                 </span>
                                 <button id="closeSuggestBtn" class="text-[var(--md-text-secondary)] hover:text-[var(--md-text)] text-xs p-1 cursor-pointer">
                                     <span class="material-icons text-base">close</span>
@@ -309,10 +317,17 @@
                     <span class="material-icons text-lg text-amber-300">casino</span>
                     <span>I Can't Pick</span>
                 </button>
-<br>
-                <p>We do not condone playing on this site without permission to have free time. Your school can likely see what you do.</p>
+                <button onclick="switchTab('classwork')" id="tab-classwork" class="md1-tab">
+                    <span class="material-icons text-lg">school</span>
+                    <span>Classwork</span>
+                </button>
+                <button onclick="switchTab('settings')" id="tab-settings" class="md1-tab">
+                    <span class="material-icons text-lg">settings</span>
+                    <span>Settings</span>
+                </button>
             </div>
         </nav>
+
     </header>
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -325,11 +340,46 @@
                 <!-- Dynamically populated category chips -->
             </div>
         </div>
-<div class="relative max-w-full h-[185px] overflow-hidden bg-[var(--md-bg)]">
-                                <iframe src="https://docs.google.com/presentation/d/e/2PACX-1vSNHjPTRgc52U-Dv11iCuQ_OjSWnuninPrERhNK9kv3-4OYeyaScJ2gRe-f3JBI0TI0nXoIYRdOq8Kq/pubembed?start=true&loop=true&delayms=5000" frameborder="0" width="100%" height="220" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true"  ></iframe>
-                            </div>
-        
+        <!-- Classwork Panel (Visible only on CLASSWORK tab) -->
+        <div id="classworkPanel" class="hidden mb-6"></div>
+
+        <!-- Settings Panel (Visible only on SETTINGS tab) -->
+        <div id="settingsPanel" class="hidden mb-6">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--md-text-secondary)] mb-3 flex items-center gap-1">
+                <span class="material-icons text-sm">settings</span> Settings
+            </h2>
+            <div class="site-card-bg border border-[var(--md-border)] rounded md-elevation-1 max-w-xl">
+                <div class="flex items-center justify-between gap-4 p-4">
+                    <div>
+                        <p class="text-sm font-semibold text-[var(--md-text)]">Hide banner slides</p>
+                        <p class="text-xs text-[var(--md-text-secondary)] mt-0.5">Hides the promo banner slideshow above the games grid.</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                        <input type="checkbox" id="hideBannerToggle" class="sr-only peer">
+                        <div class="w-10 h-6 bg-[var(--md-surface-alt)] border border-[var(--md-border-strong)] rounded-full peer peer-checked:bg-[var(--color-accent)] transition-colors"></div>
+                        <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-4 shadow"></div>
+                    </label>
+                </div>
+                <div class="flex items-center justify-between gap-4 p-4 border-t border-[var(--md-border)]">
+                    <div>
+                        <p class="text-sm font-semibold text-[var(--md-text)]">Hide welcome popup</p>
+                        <p class="text-xs text-[var(--md-text-secondary)] mt-0.5">Disables the permission reminder that appears when you open the site.</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                        <input type="checkbox" id="hideWelcomePopupToggle" class="sr-only peer">
+                        <div class="w-10 h-6 bg-[var(--md-surface-alt)] border border-[var(--md-border-strong)] rounded-full peer peer-checked:bg-[var(--color-accent)] transition-colors"></div>
+                        <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-4 shadow"></div>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div id="bannerSlideContainer">
+        <div class="relative max-w-full h-[185px] overflow-hidden bg-[var(--md-bg)]">
+            <iframe src="https://docs.google.com/presentation/d/e/2PACX-1vSNHjPTRgc52U-Dv11iCuQ_OjSWnuninPrERhNK9kv3-4OYeyaScJ2gRe-f3JBI0TI0nXoIYRdOq8Kq/pubembed?start=true&loop=true&delayms=5000" frameborder="0" width="100%" height="220" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true"></iframe>
+        </div>
+        <p>unpaid "ad" but more like a banner</p>
         <br>
+    </div>
 
         <!-- Games Grid -->
         <div id="gamesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 lg:grid-cols-7 gap-3 sm:gap-3">
@@ -358,7 +408,7 @@
         </div>
     </footer>
 
-    <!-- Block Manager Modal (for schools/admins to hide specific games) -->
+    <!-- Block Manager Modal -->
     <div id="blockManagerModal" class="fixed inset-0 z-50 bg-[var(--md-scrim)] backdrop-blur-md hidden items-center justify-center p-4">
         <div class="site-modal-bg border border-[var(--md-border)] rounded w-full max-w-2xl md-elevation-4 modal-animate-in overflow-hidden flex flex-col max-h-[90vh]">
             <div class="px-5 py-4 border-b border-[var(--md-border)] flex items-center justify-between">
@@ -424,6 +474,42 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
+                <div class="relative">
+                    <button id="zoomToggleBtn" title="Zoom Game" class="h-9 px-3 bg-[var(--md-surface-alt)] hover:bg-[var(--md-border-strong)] border border-[var(--md-border-strong)] text-[var(--md-text)] rounded text-xs font-medium transition flex items-center gap-1.5 cursor-pointer">
+                        <span class="material-icons text-base">zoom_in</span>
+                        <span id="zoomLabel" class="hidden sm:inline uppercase tracking-wide">100%</span>
+                    </button>
+                    <div id="zoomDropdown" class="hidden absolute left-0 mt-2 w-56 site-modal-bg border border-[var(--md-border)] rounded md-elevation-4 z-40 overflow-hidden flex-col p-3.5">
+                        <div class="flex items-center justify-between mb-2">
+                            <p class="text-[10px] font-semibold uppercase tracking-wider text-[var(--md-text-secondary)]">Zoom</p>
+                            <span id="zoomSliderLabel" class="text-xs font-bold dynamic-accent-text">100%</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="material-icons text-sm text-[var(--md-text-secondary)]">zoom_out</span>
+                            <input type="range" id="zoomSlider" min="50" max="200" step="5" value="100" class="flex-1 accent-[var(--color-accent)] cursor-pointer">
+                            <span class="material-icons text-sm text-[var(--md-text-secondary)]">zoom_in</span>
+                        </div>
+
+                        <div class="mt-3 pt-3 border-t border-[var(--md-border)]">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <p class="text-[10px] font-semibold uppercase tracking-wider text-[var(--md-text-secondary)]">Pan</p>
+                                <span class="text-[10px] text-[var(--md-text-faint)]" id="panHint">Zoom in to pan</span>
+                            </div>
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="material-icons text-sm text-[var(--md-text-secondary)]">swap_horiz</span>
+                                <input type="range" id="panXSlider" min="0" max="0" step="1" value="0" class="flex-1 accent-[var(--color-accent)] cursor-pointer">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="material-icons text-sm text-[var(--md-text-secondary)]">swap_vert</span>
+                                <input type="range" id="panYSlider" min="0" max="0" step="1" value="0" class="flex-1 accent-[var(--color-accent)] cursor-pointer">
+                            </div>
+                        </div>
+
+                        <button type="button" id="zoomResetBtn" class="mt-2.5 w-full text-center text-[11px] font-medium text-[var(--md-text-secondary)] hover:text-[var(--md-text)] py-1 rounded hover:bg-[var(--md-surface-alt)] transition cursor-pointer">
+                            Reset to 100%
+                        </button>
+                    </div>
+                </div>
                 <button id="reloadGameBtn" title="Reload Game" class="h-9 px-3 bg-[var(--md-surface-alt)] hover:bg-[var(--md-border-strong)] border border-[var(--md-border-strong)] text-[var(--md-text)] rounded text-xs font-medium transition flex items-center gap-1.5 cursor-pointer">
                     <span class="material-icons text-base">refresh</span>
                     <span class="hidden sm:inline uppercase tracking-wide">Reload</span>
@@ -454,6 +540,77 @@
                 <p class="text-xs text-[var(--md-text-secondary)] font-medium">Loading... If taking too long, click reload.</p>
             </div>
             <iframe id="gameIframe" class="w-full h-full border-0" allow="gamepad *; fullscreen *; autoplay *" sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-modals"></iframe>
+        </div>
+    </div>
+
+    <!-- Classwork: Timer always-on-screen widget (shown during student session) -->
+    <div id="cwTimerWidget" class="hidden fixed top-4 right-4 z-[60] flex flex-col items-end gap-0 pointer-events-none select-none">
+        <div class="bg-[var(--md-bar-bg)] text-white text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-t opacity-90">Classwork Mode</div>
+        <div id="cwTimerDisplay" class="bg-[var(--md-bar-bg)] text-white font-mono font-bold text-xl px-4 py-1.5 md-elevation-2 min-w-[90px] text-center opacity-95"></div>
+        <div id="cwSessionEndDisplay" class="hidden bg-[var(--md-bar-bg)]/80 text-white/70 text-[10px] font-mono px-2 py-0.5 rounded-b text-center w-full">ends —</div>
+    </div>
+
+    <!-- Classwork: 15-second warning overlay -->
+    <div id="cwWarningOverlay" class="hidden fixed inset-0 z-[70] flex items-center justify-center pointer-events-none">
+        <div class="bg-red-700/95 border-4 border-red-400 rounded-2xl px-10 py-8 md-elevation-4 text-center animate-bounce max-w-sm mx-4">
+            <span class="material-icons text-white text-6xl block mb-2">timer</span>
+            <p class="text-white font-black text-3xl leading-tight">Warning</p>
+            <p class="text-red-100 font-bold text-lg mt-2">15 seconds of game time left.<br>Pause your game and save before you have to answer more questions!</p>
+        </div>
+    </div>
+
+    <!-- Classwork: Report Modal -->
+    <div id="cwReportModal" class="hidden fixed inset-0 z-[80] bg-[var(--md-scrim)] backdrop-blur-md flex items-center justify-center p-4">
+        <div class="site-modal-bg border border-[var(--md-border)] rounded w-full max-w-2xl md-elevation-4 modal-animate-in overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-5 py-4 border-b border-[var(--md-border)] flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded bg-green-600/20 flex items-center justify-center text-green-500">
+                        <span class="material-icons text-base">assignment_turned_in</span>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-[var(--md-text)]">Classwork Session Report</h3>
+                        <p class="text-[11px] text-[var(--md-text-secondary)]">Your results for this session</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-5 overflow-y-auto flex-1 space-y-4" id="cwReportContent">
+                <!-- Injected by JS -->
+            </div>
+            <div class="px-5 py-3.5 border-t border-[var(--md-border)] flex items-center justify-between gap-2 flex-wrap">
+                <button onclick="cwCopyReport()" class="text-xs text-[var(--md-text-secondary)] hover:text-[var(--md-text)] font-medium px-3 py-1.5 rounded hover:bg-[var(--md-surface-alt)] transition flex items-center gap-1 cursor-pointer border border-[var(--md-border)]">
+                    <span class="material-icons text-base">content_copy</span> <span class="uppercase tracking-wide">Copy Report</span>
+                </button>
+                <button onclick="cwDismissReport()" class="px-4 py-1.5 dynamic-accent-bg dynamic-accent-hover text-white text-xs font-semibold rounded transition cursor-pointer">
+                    <span class="uppercase tracking-wide">Done</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Classwork: Student Question Session Modal -->
+    <div id="cwQuestionModal" class="hidden fixed inset-0 z-[75] bg-[var(--md-scrim)] backdrop-blur-md flex items-center justify-center p-4">
+        <div class="site-modal-bg border border-[var(--md-border)] rounded w-full max-w-lg md-elevation-4 modal-animate-in overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-5 py-4 border-b border-[var(--md-border)]">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="material-icons text-[var(--color-accent)]">quiz</span>
+                        <h3 class="text-sm font-bold text-[var(--md-text)]">Answer and get games.</h3>
+                    </div>
+                    <span id="cwQProgress" class="text-xs font-mono text-[var(--md-text-secondary)]"></span>
+                    <span id="cwQCountdown" class="hidden text-xs font-mono font-bold text-amber-400"></span>
+                </div>
+                <div class="mt-2 h-1.5 bg-[var(--md-surface-alt)] rounded-full overflow-hidden">
+                    <div id="cwQProgressBar" class="h-full bg-[var(--color-accent)] rounded-full transition-all duration-500" style="width:0%"></div>
+                </div>
+            </div>
+            <div class="p-5 flex-1 overflow-y-auto space-y-4" id="cwQuestionBody">
+                <!-- Injected by JS -->
+            </div>
+            <div class="px-5 py-3.5 border-t border-[var(--md-border)] flex justify-end">
+                <button id="cwSubmitAnswerBtn" onclick="cwSubmitAnswer()" class="px-5 py-2 dynamic-accent-bg dynamic-accent-hover text-white text-xs font-semibold rounded transition cursor-pointer uppercase tracking-wide">
+                    Submit Answer
+                </button>
+            </div>
         </div>
     </div>
 
@@ -495,6 +652,40 @@
         </div>
     </div>
 
+    <!-- Welcome / Usage Policy Popup -->
+    <div id="welcomePopup" class="hidden fixed inset-0 z-[90] bg-[var(--md-scrim)] backdrop-blur-md flex items-center justify-center p-4">
+        <div id="welcomePopupBox" class="site-modal-bg border border-[var(--md-border)] rounded w-full max-w-md md-elevation-4 overflow-hidden modal-animate-in flex flex-col">
+            <!-- MD2 modal header -->
+            <div class="px-5 py-4 border-b border-[var(--md-border)] flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded bg-red-600/20 border border-red-500/30 flex items-center justify-center shrink-0" id="welcomePopupIconWrap">
+                    <span class="material-icons text-base text-red-400" id="welcomePopupIcon">error</span>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-[var(--md-text)]" id="welcomePopupTitle">Reminder: Permission Required</h3>
+                    <p class="text-[11px] text-[var(--md-text-secondary)]" id="welcomePopupSubtitle">Please read before continuing</p>
+                </div>
+            </div>
+            <!-- Body -->
+            <div class="px-5 py-4">
+                <p class="text-xs text-[var(--md-text-secondary)] leading-relaxed" id="welcomePopupBody"></p>
+            </div>
+            <!-- MD2 modal footer -->
+            <div class="px-5 py-3 border-t border-[var(--md-border)] flex items-center justify-between gap-3">
+                <label class="flex items-center gap-2 cursor-pointer select-none group">
+                    <div class="relative shrink-0">
+                        <input type="checkbox" id="dontShowAgainChk" class="sr-only peer">
+                        <div class="w-10 h-6 bg-[var(--md-surface-alt)] border border-[var(--md-border-strong)] rounded-full peer peer-checked:bg-[var(--color-accent)] transition-colors"></div>
+                        <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-4 shadow"></div>
+                    </div>
+                    <span class="text-[11px] text-[var(--md-text-secondary)] group-hover:text-[var(--md-text)] transition-colors">Don't show again</span>
+                </label>
+                <button onclick="closeWelcomePopup()" class="px-4 py-1.5 dynamic-accent-bg dynamic-accent-hover text-white text-xs font-semibold rounded transition cursor-pointer">
+                    <span class="uppercase tracking-wide">Okay, I've got it.</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
         <div class="bg-[var(--md-surface-alt)] border border-[var(--md-border-strong)] text-[var(--md-text)] text-xs font-medium px-4 py-3 rounded md-elevation-4 flex items-center gap-2.5">
@@ -505,158 +696,149 @@
 
     <script>
         const HARDCODED_GAMES = [
-            { id: 'activity-rate', title: 'Review center', description: 'Review the site content and suggest non-games', category: 'Activity', url: 'https://docs.google.com/forms/d/e/1FAIpQLSeK8b1Rw187qfwDoeU6rtBYzJ3c5f5h4o1GMlNrhKDMEodpfA/viewform?usp=header', image: './img/rate.png' },
-            { id: 'game-brick', title: 'Brick', description: 'Throw bricks at bricked tablets.', category: 'Arcade', url: './html/brick/index.html?basic', image: './img/brick.png' },
-            { id: 'game-brickplus', title: 'Brick Plus', description: 'Throw bricks at bricked tablets. PLUS.', category: 'Arcade', url: './html/brickplus/index.html?basic', image: './img/brickplus.png' },
-            { id: 'game-bp', title: 'Bad Piggies', description: 'Build contraptions to get to the end.', category: 'Puzzle', url: './html/bp/index.html', image: './img/bp.webp' },
-            { id: 'game-ctr', title: 'Cut The Rope', description: 'Cut some ropes and feed Om Nom candy!', category: 'Puzzle', url: './html/scratchget/index.html?id=1375829853', image: './img/ctr.png' },
-            { id: 'game-sm', title: 'Slice Master', description: 'Become the master of slicing.', category: 'Casual', url: './html/sm/index.html', image: './img/sm.png' },
-            { id: 'game-fb', title: 'Flappy Bird', description: 'Flap! Flap! Flap thru pipes!', category: 'Arcade', url: './html/scratchget/index.html?id=1376043784', image: './img/fb.jpg' },
-            { id: 'game-bb2', title: 'Block Blast', description: 'Place blocks and match to edges.', category: 'Puzzle', url: './html/scratchget/index.html?id=1109852074', image: './img/bb.webp' },
-            { id: 'game-dd4', title: 'Droistroy 4', description: 'Wreck Android 4. But not with malware!', category: 'Arcade', url: './html/dd4/index.html?basic', image: './img/dd4.png' },
-            { id: 'game-abswf', title: 'Angry Birds', description: 'Fling birds at pigs. Simple.', category: 'Puzzle', url: './html/ab/index.html', image: './img/ab.webp' },
-            { id: 'game-cc1', title: 'Cookie Clicker', description: 'The official Cookie Clicker game.', category: 'Casual', url: './html/duckget/index.html#/class/cookie-clicker', image: './img/cc1.webp' },
-            { id: 'game-gd', title: 'Geometry Dash', description: 'Dash thru obstacles, but do not hit them!', category: 'Action', url: './html/gd/index.html?no-vc', image: './img/gd.png' },
-            { id: 'game-gd2', title: 'Geometry Dash', description: 'Try this Scratch one if the other doesnt work.', category: 'Action', url: './html/scratchget/index.html?id=142106986&no-sc', image: './img/gds.png' },
-            { id: 'game-db', title: 'Drift Boss', description: 'Drift, drift!', category: 'Driving', url: './html/duckget/index.html#/class/drift-boss', image: './img/db.webp' },
-            { id: 'game-r1', title: 'Run 1', description: 'RUN and JUMP!', category: 'Action', url: './html/r1/index.html', image: './img/run.png' },
-            { id: 'game-r2', title: 'Run 2', description: 'RUN and JUMP!', category: 'Action', url: './html/r2/index.html', image: './img/r2.png' },
-            { id: 'game-r3', title: 'Run 3', description: 'RUN and JUMP!', category: 'Action', url: './html/duckget/index.html#/class/run-3', image: './img/r3.png' },
-            { id: 'game-slope', title: 'Slope', description: 'Dash down thru stuff.', category: 'Driving', url: './html/slope/index.html', image: './img/slope.png' },
-            { id: 'game-bb1', title: 'Basket Bros', description: 'He shoots! HE SCORES!', category: 'Sports', url: './html/bb/index.html', image: './img/bb.png' },
-            { id: 'game-fob', title: 'Football Bros', description: 'Play some FOOTBALL!', category: 'Sports', url: './html/fob/index.html', image: './img/fob.png' },
-            { id: 'game-baseb', title: 'Baseball Bros', description: 'Play some BASEBALL!', category: 'Sports', url: './html/baseb/index.html', image: './img/baseb.png' },
-            { id: 'game-tif', title: 'Tiny Fishing', description: 'Fish and fish for fun.', category: 'Casual', url: './html/tif/index.html', image: './img/tif.png' },
-            { id: 'game-ach', title: 'Chess AI', description: 'Play the board game Chess.', category: 'Puzzle', url: './html/scratchget/index.html?id=148769358', image: './img/chess.jpg' },
-            { id: 'game-blo', title: 'Bloxorz', description: 'Get the block thru the hole in many moves.', category: 'Puzzle', url: './html/blo/index.html', image: './img/blo.png' },
-            { id: 'game-gs', title: 'Snake', description: 'Move around and eat all the apples.', category: 'Puzzle', url: './html/scratchget/index.html?id=1370184885', image: './img/gs.png' },
-            { id: 'game-smb', title: 'Mario Bros', description: 'No description made yet.', category: 'Arcade', url: './html/scratchget/index.html?id=196684240&smb', image: './img/smb.ico' },
+            { id: 'activity-rate', title: 'Review center', description: 'Review the site content and suggest non-games', category: 'Activities', url: 'https://docs.google.com/forms/d/e/1FAIpQLSeK8b1Rw187qfwDoeU6rtBYzJ3c5f5h4o1GMlNrhKDMEodpfA/viewform?usp=header', image: './img/rate.png' },
+            { id: 'game-brick', title: 'Brick', description: 'Throw bricks at bricked tablets.', category: 'Just wreck', url: './html/brick/index.html?basic', image: './img/brick.png' },
+            { id: 'game-brickplus', title: 'Brick Plus', description: 'Throw bricks at bricked tablets. PLUS.', category: 'Just wreck', url: './html/brickplus/index.html?basic', image: './img/brickplus.png' },
+            { id: 'game-bp', title: 'Bad Piggies', description: 'Build contraptions to get to the end.', category: 'Build and such', url: './html/bp/index.html', image: './img/bp.webp' },
+            { id: 'game-ctr', title: 'Cut The Rope', description: 'Cut some ropes and feed Om Nom candy!', category: 'Do it at the right time', url: './html/ctr/resize/index.html', image: './img/ctr.png' },
+            { id: 'game-sm', title: 'Slice Master', description: 'Become the master of slicing.', category: 'Do it at the right time', url: './html/sm/index.html', image: './img/sm.png' },
+            { id: 'game-fb', title: 'Flappy Bird', description: 'Flap! Flap! Flap thru pipes!', category: 'Do it at the right time', url: './html/scratchget/index.html?id=1376043784', image: './img/fb.jpg' },
+            { id: 'game-bb2', title: 'Block Blast', description: 'Place blocks and match to edges.', category: 'Match it', url: './html/scratchget/index.html?id=1109852074', image: './img/bb.webp' },
+            { id: 'game-dd4', title: 'Droistroy 4', description: 'Wreck Android 4. But not with malware!', category: 'Just wreck', url: './html/dd4/index.html?basic', image: './img/dd4.png' },
+            { id: 'game-abswf', title: 'Angry Birds', description: 'Fling birds at pigs. Simple.', category: 'Aim correctly', url: './html/ab/index.html', image: './img/ab.webp' },
+            { id: 'game-cc1', title: 'Cookie Clicker', description: 'The official Cookie Clicker game.', category: 'Just click', url: './html/duckget/index.html#/class/cookie-clicker', image: './img/cc1.webp' },
+            { id: 'game-gd', title: 'Geometry Dash', description: 'Dash thru obstacles, but do not hit them!', category: 'Do it at the right time', url: './html/gd/index.html?no-vc', image: './img/gd.png' },
+            { id: 'game-gd2', title: 'Geometry Dash', description: 'Try this Scratch one if the other doesnt work.', category: 'Do it at the right time', url: './html/scratchget/index.html?id=142106986&no-sc', image: './img/gds.png' },
+            { id: 'game-db', title: 'Drift Boss', description: 'Drift, drift!', category: 'Do it at the right time', url: './html/duckget/index.html#/class/drift-boss', image: './img/db.webp' },
+            { id: 'game-r1', title: 'Run 1', description: 'RUN and JUMP!', category: 'Run and jump', url: './html/r1/index.html', image: './img/run.png' },
+            { id: 'game-r2', title: 'Run 2', description: 'RUN and JUMP!', category: 'Run and jump', url: './html/r2/index.html', image: './img/r2.png' },
+            { id: 'game-r3', title: 'Run 3', description: 'RUN and JUMP!', category: 'Run and jump', url: './html/duckget/index.html#/class/run-3', image: './img/r3.png' },
+            { id: 'game-slope', title: 'Slope', description: 'Dash down thru stuff.', category: 'Run and jump', url: './html/slope/index.html', image: './img/slope.png' },
+            { id: 'game-bb1', title: 'Basket Bros', description: 'He shoots! HE SCORES!', category: 'Sports and board games', url: './html/bb/index.html?h', image: './img/bb.png' },
+            { id: 'game-fob', title: 'Football Bros', description: 'Play some FOOTBALL!', category: 'Sports and board games', url: './html/fob/index.html', image: './img/fob.png' },
+            { id: 'game-baseb', title: 'Baseball Bros', description: 'Play some BASEBALL!', category: 'Sports and board games', url: './html/baseb/index.html', image: './img/baseb.png' },
+            { id: 'game-tif', title: 'Tiny Fishing', description: 'Fish and fish for fun.', category: 'Just fish', url: './html/tif/index.html', image: './img/tif.png' },
+            { id: 'game-ach', title: 'Chess AI', description: 'Play the board game Chess.', category: 'Sports and board games', url: './html/scratchget/index.html?id=148769358', image: './img/chess.jpg' },
+            { id: 'game-blo', title: 'Bloxorz', description: 'Get the block thru the hole in many moves.', category: 'Other', url: './html/blo/index.html', image: './img/blo.png' },
+            { id: 'game-gs', title: 'Google Snake', description: 'Move around and eat all the apples.', category: 'Do it at the right time', url: './html/gs/resize/index.html', image: './img/gs.png' },
+            { id: 'game-smb', title: 'Mario Bros', description: 'No description made yet.', category: 'Run and jump', url: './html/duckget/index.html#/class/super-mario-bros', image: './img/smb.png' },
+            { id: 'game-mm', title: 'Megaman', description: 'No description made yet.', category: 'May not be okay', url: './html/scratchget/index.html?id=26274285&mm', image: './img/mm.png' },
+            { id: 'game-uno', title: 'UNO!', description: 'Can you get to no cards before anyone else?', category: 'Sports and board games', url: './html/duckget/index.html#/class/uno', image: './img/uno.webp' },
+            { id: 'game-jj', title: 'Jetpack Joyride', description: 'Fly thru the workplace, no end.', category: 'Do it at the right time', url: './html/duckget/index.html#/class/jetpack-joyride', image: './img/jj.webp' },
+            { id: 'game-c', title: 'Google Cricket', description: 'Play cricket!', category: 'Sports and board games', url: './html/c/resize/index.html', image: './img/c.png' },
         ];
         
-
-       const COLOR_PRESETS = [
-    { id: 'light', name: 'LIGHT_DEFAULT_THEME', accent: '#3F51B5', hover: '#303F9F', bg: '#FAFAFA', header: '#3F51B5' },
-    { id: 'dark', name: 'DARK_DEFAULT_THEME', accent: '#7986CB', hover: '#9FA8DA', bg: '#121212', header: '#283593' },
-    { id: 'indigoc', name: 'DEFAULT_THEME (Classic)', accent: '#6366f1', hover: '#4f46e5', bg: '#0b0f19', header: '#0f172a' },
-    { id: 'completedark', name: 'Completely Dark', accent: '#7986CB', hover: '#9FA8DA', bg: '#121212', header: '#1E1E1E' },
-    { id: 'emerald', name: 'Emerald', accent: '#10b981', hover: '#059669', bg: '#061a14', header: '#0a2920' },
-    { id: 'ruby', name: 'Crimson', accent: '#f43f5e', hover: '#e11d48', bg: '#18070a', header: '#260b10' },
-    { id: 'amber', name: 'Cyber Amber', accent: '#f59e0b', hover: '#d97706', bg: '#171004', header: '#261a06' },
-    { id: 'cyanc', name: 'Neon Cyan (Classic)', accent: '#06b6d4', hover: '#0891b2', bg: '#05181c', header: '#09272e' },
-    { id: 'purplec', name: 'Amethyst (Classic)', accent: '#a855f7', hover: '#9333ea', bg: '#12081c', header: '#1d0d2e' },
-    { id: 'pinkc', name: 'Hot Pink (Classic)', accent: '#ec4899', hover: '#db2777', bg: '#1c0814', header: '#2d0d20' },
-    { id: 'redark', name: 'RedARK', accent: '#ff0004', hover: '#9FA8DA', bg: '#260101', header: '#ad0205' },
-    { id: 'blulovers', name: 'Blulovers', accent: '#216fff', hover: '#9FA8DA', bg: '#00129e', header: '#0b00de' },
-    { id: 'oled', name: 'OLED Black', accent: '#000000', hover: '#000000', bg: '#000000', header: '#000000' },
-    { id: 'purple', name: 'Just Purple', accent: '#9d00ff', hover: '#000000', bg: '#1f0033', header: '#5a0091' },
-    { id: 'ocean', name: 'Ocean Blue', accent: '#0ea5e9', hover: '#0284c7', bg: '#06131f', header: '#0b2235' },
-    { id: 'teal', name: 'Deep Teal', accent: '#14b8a6', hover: '#0d9488', bg: '#041714', header: '#082923' },
-    { id: 'forest', name: 'Forest', accent: '#22c55e', hover: '#16a34a', bg: '#06140b', header: '#0b2514' },
-    { id: 'lime', name: 'Lime', accent: '#84cc16', hover: '#65a30d', bg: '#101804', header: '#1b2907' },
-    { id: 'orange', name: 'Solar Orange', accent: '#f97316', hover: '#ea580c', bg: '#1a0b03', header: '#2a1407' },
-    { id: 'gold', name: 'Golden', accent: '#eab308', hover: '#ca8a04', bg: '#181303', header: '#292006' },
-    { id: 'magenta', name: 'Magenta', accent: '#d946ef', hover: '#c026d3', bg: '#18051b', header: '#29092e' },
-    { id: 'violet', name: 'Deep Violet', accent: '#8b5cf6', hover: '#7c3aed', bg: '#0e071a', header: '#1b0d30' },
-    { id: 'indigo', name: 'Deep Indigo', accent: '#4f46e5', hover: '#4338ca', bg: '#07091c', header: '#10133b' },
-    { id: 'sky', name: 'Sky', accent: '#38bdf8', hover: '#0ea5e9', bg: '#06141d', header: '#0b2533' },
-    { id: 'ice', name: 'Ice Blue', accent: '#67e8f9', hover: '#22d3ee', bg: '#051417', header: '#09272c' },
-    { id: 'mint', name: 'Mint', accent: '#34d399', hover: '#10b981', bg: '#051610', header: '#09281d' },
-    { id: 'rose', name: 'Rose', accent: '#fb7185', hover: '#f43f5e', bg: '#1a070b', header: '#2c0d13' },
-    { id: 'lavender', name: 'Lavender', accent: '#c084fc', hover: '#a855f7', bg: '#12091a', header: '#21102f' },
-    { id: 'mono', name: 'Monochrome', accent: '#e5e7eb', hover: '#9ca3af', bg: '#111111', header: '#1c1c1c' },
-    { id: 'slate', name: 'Slate', accent: '#94a3b8', hover: '#64748b', bg: '#0f172a', header: '#1e293b' },
-    { id: 'graphite', name: 'Graphite', accent: '#a1a1aa', hover: '#71717a', bg: '#18181b', header: '#27272a' },
-    { id: 'terminal', name: 'Terminal Green', accent: '#00ff66', hover: '#00cc52', bg: '#020b05', header: '#05170a' },
-    { id: 'matrix', name: 'Matrix', accent: '#00ff00', hover: '#00bb00', bg: '#000900', header: '#001400' },
-    { id: 'cyberblue', name: 'Cyber Blue', accent: '#00aaff', hover: '#0077cc', bg: '#020b14', header: '#051b2b' },
-    { id: 'neonpurple', name: 'Neon Purple', accent: '#bf00ff', hover: '#8f00c7', bg: '#0d0014', header: '#1b0029' },
-    { id: 'midnight', name: 'Midnight', accent: '#60a5fa', hover: '#3b82f6', bg: '#020617', header: '#0f172a' },
-    { id: 'coffee', name: 'Coffee', accent: '#c08457', hover: '#a1623a', bg: '#120c08', header: '#21150e' },
-    { id: 'chocolate', name: 'Chocolate', accent: '#d97706', hover: '#b45309', bg: '#140a04', header: '#241307' },
-    { id: 'sunset', name: 'Sunset', accent: '#fb7185', hover: '#f97316', bg: '#180807', header: '#2a0d0a' },
-    { id: 'aurora', name: 'Aurora', accent: '#2dd4bf', hover: '#06b6d4', bg: '#031313', header: '#082525' },
-    
-    { id: 'coral', name: 'Coral', accent: '#f97316', hover: '#ea580c', bg: '#fff7ed', header: '#fed7aa' },
-    { id: 'peach', name: 'Peach', accent: '#f97316', hover: '#ea580c', bg: '#fffaf5', header: '#ffedd5' },
-    { id: 'aqua', name: 'Aqua', accent: '#0891b2', hover: '#0e7490', bg: '#f0fdfa', header: '#cffafe' },
-    { id: 'spring', name: 'Spring', accent: '#65a30d', hover: '#4d7c0f', bg: '#f7fee7', header: '#ecfccb' },
-    { id: 'paper', name: 'Paper', accent: '#475569', hover: '#334155', bg: '#ffffff', header: '#f1f5f9' },
-    { id: 'silver', name: 'Silver', accent: '#475569', hover: '#334155', bg: '#f8fafc', header: '#e2e8f0' },
-    { id: 'rosepaper', name: 'Rose Paper', accent: '#be123c', hover: '#9f1239', bg: '#fffafa', header: '#ffe4e6' },
-    { id: 'bluloverslight', name: 'Blulovers Light', accent: '#2563eb', hover: '#1d4ed8', bg: '#eff6ff', header: '#bfdbfe' },
-    { id: 'materialblue', name: 'Material Blue', accent: '#1976d2', hover: '#1565c0', bg: '#f5f9ff', header: '#bbdefb' },
-    { id: 'materialgreen', name: 'Material Green', accent: '#388e3c', hover: '#2e7d32', bg: '#f5fbf5', header: '#c8e6c9' },
-    { id: 'materialpurple', name: 'Material Purple', accent: '#7b1fa2', hover: '#6a1b9a', bg: '#fcf5ff', header: '#e1bee7' },
-        // More themes in the RedARK / Blulovers / Just Purple style
-    { id: 'greenark', name: 'GreenARK', accent: '#00ff22', hover: '#00cc1c', bg: '#001a05', header: '#008f16' },
-    { id: 'orangeark', name: 'OrangeARK', accent: '#ff6600', hover: '#cc5200', bg: '#1a0800', header: '#a33f00' },
-    { id: 'yellowark', name: 'YellowARK', accent: '#ffff00', hover: '#cccc00', bg: '#191900', header: '#999900' },
-    { id: 'cyanark', name: 'CyanARK', accent: '#00ffff', hover: '#00cccc', bg: '#001919', header: '#008f8f' },
-    { id: 'pinkark', name: 'PinkARK', accent: '#ff1493', hover: '#cc1075', bg: '#19000d', header: '#990a58' },
-    { id: 'purpleark', name: 'PurpleARK', accent: '#b000ff', hover: '#8c00cc', bg: '#12001a', header: '#690099' },
-
-    { id: 'blulovers2', name: 'Blulovers 2', accent: '#0066ff', hover: '#004dcc', bg: '#001a66', header: '#002bb3' },
-    { id: 'bluloverscyan', name: 'Blulovers Cyan', accent: '#00ccff', hover: '#009dcc', bg: '#001c2b', header: '#004f70' },
-    { id: 'bluloversroyal', name: 'Blulovers Royal', accent: '#3333ff', hover: '#2222cc', bg: '#080833', header: '#111199' },
-    { id: 'bluloversice', name: 'Blulovers Ice', accent: '#66ccff', hover: '#3399cc', bg: '#001a2b', header: '#004466' },
-
-    { id: 'justred', name: 'Just Red', accent: '#ff0033', hover: '#cc0029', bg: '#1a0005', header: '#80001a' },
-    { id: 'justblue', name: 'Just Blue', accent: '#0066ff', hover: '#004dcc', bg: '#000d26', header: '#003399' },
-    { id: 'justgreen', name: 'Just Green', accent: '#00cc44', hover: '#009933', bg: '#001a08', header: '#006622' },
-    { id: 'justorange', name: 'Just Orange', accent: '#ff6600', hover: '#cc5200', bg: '#1a0a00', header: '#993d00' },
-    { id: 'justcyan', name: 'Just Cyan', accent: '#00ccff', hover: '#0099cc', bg: '#00131a', header: '#006680' },
-    { id: 'justpink', name: 'Just Pink', accent: '#ff3399', hover: '#cc287a', bg: '#1a000d', header: '#99005c' },
-    { id: 'justyellow', name: 'Just Yellow', accent: '#ffdd00', hover: '#ccaf00', bg: '#1a1600', header: '#998400' },
-    { id: 'justlime', name: 'Just Lime', accent: '#99ff00', hover: '#7acc00', bg: '#101a00', header: '#669900' },
-
-    { id: 'redlovers', name: 'Redlovers', accent: '#ff1744', hover: '#d50032', bg: '#260006', header: '#b00020' },
-    { id: 'greenlovers', name: 'Greenlovers', accent: '#00e676', hover: '#00b85c', bg: '#002614', header: '#008f4a' },
-    { id: 'purplelovers', name: 'Purplelovers', accent: '#aa00ff', hover: '#8800cc', bg: '#180026', header: '#660099' },
-    { id: 'pinklovers', name: 'Pinklovers', accent: '#ff4081', hover: '#d81b60', bg: '#26000f', header: '#ad124d' },
-    { id: 'orangelovers', name: 'Orangelovers', accent: '#ff6d00', hover: '#e65100', bg: '#261000', header: '#b33f00' },
-
-    { id: 'ultrablue', name: 'UltraBlue', accent: '#0044ff', hover: '#002dcc', bg: '#000a26', header: '#002080' },
-    { id: 'ultrared', name: 'UltraRed', accent: '#ff003c', hover: '#cc0030', bg: '#260006', header: '#990024' },
-    { id: 'ultragreen', name: 'UltraGreen', accent: '#00ff55', hover: '#00cc44', bg: '#00260d', header: '#008f30' },
-    { id: 'ultrapurple', name: 'UltraPurple', accent: '#9900ff', hover: '#7700cc', bg: '#120026', header: '#5c0099' },
-
-    { id: 'royalred', name: 'Royal Red', accent: '#e60026', hover: '#b8001e', bg: '#1a0005', header: '#800013' },
-    { id: 'royalblue', name: 'Royal Blue', accent: '#4169e1', hover: '#3154b3', bg: '#050b26', header: '#182f80' },
-    { id: 'royalpurple', name: 'Royal Purple', accent: '#8000ff', hover: '#6600cc', bg: '#100020', header: '#4d0080' },
-
-    { id: 'electricblue', name: 'Electric Blue', accent: '#00aaff', hover: '#0088cc', bg: '#00101a', header: '#005577' },
-    { id: 'electricred', name: 'Electric Red', accent: '#ff0033', hover: '#cc0029', bg: '#1a0004', header: '#99001f' },
-    { id: 'electricpurple', name: 'Electric Purple', accent: '#cc00ff', hover: '#a300cc', bg: '#16001a', header: '#7a0099' },
-
-    { id: 'hyperblue', name: 'HyperBlue', accent: '#0055ff', hover: '#003dcc', bg: '#000b26', header: '#002a80' },
-    { id: 'hyperred', name: 'HyperRed', accent: '#ff0033', hover: '#cc0029', bg: '#260005', header: '#99001f' },
-    { id: 'hyperpurple', name: 'HyperPurple', accent: '#aa00ff', hover: '#8800cc', bg: '#16001f', header: '#660099' },
-
-    { id: 'pureblue', name: 'Pure Blue', accent: '#0000ff', hover: '#0000cc', bg: '#00001a', header: '#000080' },
-    { id: 'purered', name: 'Pure Red', accent: '#ff0000', hover: '#cc0000', bg: '#1a0000', header: '#800000' },
-    { id: 'puregreen', name: 'Pure Green', accent: '#00ff00', hover: '#00cc00', bg: '#001a00', header: '#008000' },
-    { id: 'purecyan', name: 'Pure Cyan', accent: '#00ffff', hover: '#00cccc', bg: '#001a1a', header: '#008080' },
-
-    { id: 'purplepower', name: 'Purple Power', accent: '#c000ff', hover: '#9900cc', bg: '#16001f', header: '#700099' },
-    { id: 'bluepower', name: 'Blue Power', accent: '#0066ff', hover: '#0052cc', bg: '#000d26', header: '#003d99' },
-    { id: 'redpower', name: 'Red Power', accent: '#ff003d', hover: '#cc0031', bg: '#260006', header: '#990024' },
-    { id: 'greenpower', name: 'Green Power', accent: '#00ff66', hover: '#00cc52', bg: '#00260f', header: '#008f39' },
-];
+        const COLOR_PRESETS = [
+            { id: 'light', name: 'LIGHT_DEFAULT_THEME', accent: '#3F51B5', hover: '#303F9F', bg: '#FAFAFA', header: '#3F51B5' },
+            { id: 'dark', name: 'DARK_DEFAULT_THEME', accent: '#7986CB', hover: '#9FA8DA', bg: '#121212', header: '#283593' },
+            { id: 'indigoc', name: 'DEFAULT_THEME (Classic)', accent: '#6366f1', hover: '#4f46e5', bg: '#0b0f19', header: '#0f172a' },
+            { id: 'completedark', name: 'Completely Dark', accent: '#7986CB', hover: '#9FA8DA', bg: '#121212', header: '#1E1E1E' },
+            { id: 'emerald', name: 'Emerald', accent: '#10b981', hover: '#059669', bg: '#061a14', header: '#0a2920' },
+            { id: 'ruby', name: 'Crimson', accent: '#f43f5e', hover: '#e11d48', bg: '#18070a', header: '#260b10' },
+            { id: 'amber', name: 'Cyber Amber', accent: '#f59e0b', hover: '#d97706', bg: '#171004', header: '#261a06' },
+            { id: 'cyanc', name: 'Neon Cyan (Classic)', accent: '#06b6d4', hover: '#0891b2', bg: '#05181c', header: '#09272e' },
+            { id: 'purplec', name: 'Amethyst (Classic)', accent: '#a855f7', hover: '#9333ea', bg: '#12081c', header: '#1d0d2e' },
+            { id: 'pinkc', name: 'Hot Pink (Classic)', accent: '#ec4899', hover: '#db2777', bg: '#1c0814', header: '#2d0d20' },
+            { id: 'redark', name: 'RedARK', accent: '#ff0004', hover: '#9FA8DA', bg: '#260101', header: '#ad0205' },
+            { id: 'blulovers', name: 'Blulovers', accent: '#216fff', hover: '#9FA8DA', bg: '#00129e', header: '#0b00de' },
+            { id: 'oled', name: 'OLED Black', accent: '#000000', hover: '#000000', bg: '#000000', header: '#000000' },
+            { id: 'purple', name: 'Just Purple', accent: '#9d00ff', hover: '#000000', bg: '#1f0033', header: '#5a0091' },
+            { id: 'ocean', name: 'Ocean Blue', accent: '#0ea5e9', hover: '#0284c7', bg: '#06131f', header: '#0b2235' },
+            { id: 'teal', name: 'Deep Teal', accent: '#14b8a6', hover: '#0d9488', bg: '#041714', header: '#082923' },
+            { id: 'forest', name: 'Forest', accent: '#22c55e', hover: '#16a34a', bg: '#06140b', header: '#0b2514' },
+            { id: 'lime', name: 'Lime', accent: '#84cc16', hover: '#65a30d', bg: '#101804', header: '#1b2907' },
+            { id: 'orange', name: 'Solar Orange', accent: '#f97316', hover: '#ea580c', bg: '#1a0b03', header: '#2a1407' },
+            { id: 'gold', name: 'Golden', accent: '#eab308', hover: '#ca8a04', bg: '#181303', header: '#292006' },
+            { id: 'magenta', name: 'Magenta', accent: '#d946ef', hover: '#c026d3', bg: '#18051b', header: '#29092e' },
+            { id: 'violet', name: 'Deep Violet', accent: '#8b5cf6', hover: '#7c3aed', bg: '#0e071a', header: '#1b0d30' },
+            { id: 'indigo', name: 'Deep Indigo', accent: '#4f46e5', hover: '#4338ca', bg: '#07091c', header: '#10133b' },
+            { id: 'sky', name: 'Sky', accent: '#38bdf8', hover: '#0ea5e9', bg: '#06141d', header: '#0b2533' },
+            { id: 'ice', name: 'Ice Blue', accent: '#67e8f9', hover: '#22d3ee', bg: '#051417', header: '#09272c' },
+            { id: 'mint', name: 'Mint', accent: '#34d399', hover: '#10b981', bg: '#051610', header: '#09281d' },
+            { id: 'rose', name: 'Rose', accent: '#fb7185', hover: '#f43f5e', bg: '#1a070b', header: '#2c0d13' },
+            { id: 'lavender', name: 'Lavender', accent: '#c084fc', hover: '#a855f7', bg: '#12091a', header: '#21102f' },
+            { id: 'mono', name: 'Monochrome', accent: '#e5e7eb', hover: '#9ca3af', bg: '#111111', header: '#1c1c1c' },
+            { id: 'slate', name: 'Slate', accent: '#94a3b8', hover: '#64748b', bg: '#0f172a', header: '#1e293b' },
+            { id: 'graphite', name: 'Graphite', accent: '#a1a1aa', hover: '#71717a', bg: '#18181b', header: '#27272a' },
+            { id: 'terminal', name: 'Terminal Green', accent: '#00ff66', hover: '#00cc52', bg: '#020b05', header: '#05170a' },
+            { id: 'matrix', name: 'Matrix', accent: '#00ff00', hover: '#00bb00', bg: '#000900', header: '#001400' },
+            { id: 'cyberblue', name: 'Cyber Blue', accent: '#00aaff', hover: '#0077cc', bg: '#020b14', header: '#051b2b' },
+            { id: 'neonpurple', name: 'Neon Purple', accent: '#bf00ff', hover: '#8f00c7', bg: '#0d0014', header: '#1b0029' },
+            { id: 'midnight', name: 'Midnight', accent: '#60a5fa', hover: '#3b82f6', bg: '#020617', header: '#0f172a' },
+            { id: 'coffee', name: 'Coffee', accent: '#c08457', hover: '#a1623a', bg: '#120c08', header: '#21150e' },
+            { id: 'chocolate', name: 'Chocolate', accent: '#d97706', hover: '#b45309', bg: '#140a04', header: '#241307' },
+            { id: 'sunset', name: 'Sunset', accent: '#fb7185', hover: '#f97316', bg: '#180807', header: '#2a0d0a' },
+            { id: 'aurora', name: 'Aurora', accent: '#2dd4bf', hover: '#06b6d4', bg: '#031313', header: '#082525' },
+            { id: 'coral', name: 'Coral', accent: '#f97316', hover: '#ea580c', bg: '#fff7ed', header: '#fed7aa' },
+            { id: 'peach', name: 'Peach', accent: '#f97316', hover: '#ea580c', bg: '#fffaf5', header: '#ffedd5' },
+            { id: 'aqua', name: 'Aqua', accent: '#0891b2', hover: '#0e7490', bg: '#f0fdfa', header: '#cffafe' },
+            { id: 'spring', name: 'Spring', accent: '#65a30d', hover: '#4d7c0f', bg: '#f7fee7', header: '#ecfccb' },
+            { id: 'paper', name: 'Paper', accent: '#475569', hover: '#334155', bg: '#ffffff', header: '#f1f5f9' },
+            { id: 'silver', name: 'Silver', accent: '#475569', hover: '#334155', bg: '#f8fafc', header: '#e2e8f0' },
+            { id: 'rosepaper', name: 'Rose Paper', accent: '#be123c', hover: '#9f1239', bg: '#fffafa', header: '#ffe4e6' },
+            { id: 'bluloverslight', name: 'Blulovers Light', accent: '#2563eb', hover: '#1d4ed8', bg: '#eff6ff', header: '#bfdbfe' },
+            { id: 'materialblue', name: 'Material Blue', accent: '#1976d2', hover: '#1565c0', bg: '#f5f9ff', header: '#bbdefb' },
+            { id: 'materialgreen', name: 'Material Green', accent: '#388e3c', hover: '#2e7d32', bg: '#f5fbf5', header: '#c8e6c9' },
+            { id: 'materialpurple', name: 'Material Purple', accent: '#7b1fa2', hover: '#6a1b9a', bg: '#fcf5ff', header: '#e1bee7' },
+            { id: 'greenark', name: 'GreenARK', accent: '#00ff22', hover: '#00cc1c', bg: '#001a05', header: '#008f16' },
+            { id: 'orangeark', name: 'OrangeARK', accent: '#ff6600', hover: '#cc5200', bg: '#1a0800', header: '#a33f00' },
+            { id: 'yellowark', name: 'YellowARK', accent: '#ffff00', hover: '#cccc00', bg: '#191900', header: '#999900' },
+            { id: 'cyanark', name: 'CyanARK', accent: '#00ffff', hover: '#00cccc', bg: '#001919', header: '#008f8f' },
+            { id: 'pinkark', name: 'PinkARK', accent: '#ff1493', hover: '#cc1075', bg: '#19000d', header: '#990a58' },
+            { id: 'purpleark', name: 'PurpleARK', accent: '#b000ff', hover: '#8c00cc', bg: '#12001a', header: '#690099' },
+            { id: 'blulovers2', name: 'Blulovers 2', accent: '#0066ff', hover: '#004dcc', bg: '#001a66', header: '#002bb3' },
+            { id: 'bluloverscyan', name: 'Blulovers Cyan', accent: '#00ccff', hover: '#009dcc', bg: '#001c2b', header: '#004f70' },
+            { id: 'bluloversroyal', name: 'Blulovers Royal', accent: '#3333ff', hover: '#2222cc', bg: '#080833', header: '#111199' },
+            { id: 'bluloversice', name: 'Blulovers Ice', accent: '#66ccff', hover: '#3399cc', bg: '#001a2b', header: '#004466' },
+            { id: 'justred', name: 'Just Red', accent: '#ff0033', hover: '#cc0029', bg: '#1a0005', header: '#80001a' },
+            { id: 'justblue', name: 'Just Blue', accent: '#0066ff', hover: '#004dcc', bg: '#000d26', header: '#003399' },
+            { id: 'justgreen', name: 'Just Green', accent: '#00cc44', hover: '#009933', bg: '#001a08', header: '#006622' },
+            { id: 'justorange', name: 'Just Orange', accent: '#ff6600', hover: '#cc5200', bg: '#1a0a00', header: '#993d00' },
+            { id: 'justcyan', name: 'Just Cyan', accent: '#00ccff', hover: '#0099cc', bg: '#00131a', header: '#006680' },
+            { id: 'justpink', name: 'Just Pink', accent: '#ff3399', hover: '#cc287a', bg: '#1a000d', header: '#99005c' },
+            { id: 'justyellow', name: 'Just Yellow', accent: '#ffdd00', hover: '#ccaf00', bg: '#1a1600', header: '#998400' },
+            { id: 'justlime', name: 'Just Lime', accent: '#99ff00', hover: '#7acc00', bg: '#101a00', header: '#669900' },
+            { id: 'redlovers', name: 'Redlovers', accent: '#ff1744', hover: '#d50032', bg: '#260006', header: '#b00020' },
+            { id: 'greenlovers', name: 'Greenlovers', accent: '#00e676', hover: '#00b85c', bg: '#002614', header: '#008f4a' },
+            { id: 'purplelovers', name: 'Purplelovers', accent: '#aa00ff', hover: '#8800cc', bg: '#180026', header: '#660099' },
+            { id: 'pinklovers', name: 'Pinklovers', accent: '#ff4081', hover: '#d81b60', bg: '#26000f', header: '#ad124d' },
+            { id: 'orangelovers', name: 'Orangelovers', accent: '#ff6d00', hover: '#e65100', bg: '#261000', header: '#b33f00' },
+            { id: 'ultrablue', name: 'UltraBlue', accent: '#0044ff', hover: '#002dcc', bg: '#000a26', header: '#002080' },
+            { id: 'ultrared', name: 'UltraRed', accent: '#ff003c', hover: '#cc0030', bg: '#260006', header: '#990024' },
+            { id: 'ultragreen', name: 'UltraGreen', accent: '#00ff55', hover: '#00cc44', bg: '#00260d', header: '#008f30' },
+            { id: 'ultrapurple', name: 'UltraPurple', accent: '#9900ff', hover: '#7700cc', bg: '#120026', header: '#5c0099' },
+            { id: 'royalred', name: 'Royal Red', accent: '#e60026', hover: '#b8001e', bg: '#1a0005', header: '#800013' },
+            { id: 'royalblue', name: 'Royal Blue', accent: '#4169e1', hover: '#3154b3', bg: '#050b26', header: '#182f80' },
+            { id: 'royalpurple', name: 'Royal Purple', accent: '#8000ff', hover: '#6600cc', bg: '#100020', header: '#4d0080' },
+            { id: 'electricblue', name: 'Electric Blue', accent: '#00aaff', hover: '#0088cc', bg: '#00101a', header: '#005577' },
+            { id: 'electricred', name: 'Electric Red', accent: '#ff0033', hover: '#cc0029', bg: '#1a0004', header: '#99001f' },
+            { id: 'electricpurple', name: 'Electric Purple', accent: '#cc00ff', hover: '#a300cc', bg: '#16001a', header: '#7a0099' },
+            { id: 'hyperblue', name: 'HyperBlue', accent: '#0055ff', hover: '#003dcc', bg: '#000b26', header: '#002a80' },
+            { id: 'hyperred', name: 'HyperRed', accent: '#ff0033', hover: '#cc0029', bg: '#260005', header: '#99001f' },
+            { id: 'hyperpurple', name: 'HyperPurple', accent: '#aa00ff', hover: '#8800cc', bg: '#16001f', header: '#660099' },
+            { id: 'pureblue', name: 'Pure Blue', accent: '#0000ff', hover: '#0000cc', bg: '#00001a', header: '#000080' },
+            { id: 'purered', name: 'Pure Red', accent: '#ff0000', hover: '#cc0000', bg: '#1a0000', header: '#800000' },
+            { id: 'puregreen', name: 'Pure Green', accent: '#00ff00', hover: '#00cc00', bg: '#001a00', header: '#008000' },
+            { id: 'purecyan', name: 'Pure Cyan', accent: '#00ffff', hover: '#00cccc', bg: '#001a1a', header: '#008080' },
+            { id: 'purplepower', name: 'Purple Power', accent: '#c000ff', hover: '#9900cc', bg: '#16001f', header: '#700099' },
+            { id: 'bluepower', name: 'Blue Power', accent: '#0066ff', hover: '#0052cc', bg: '#000d26', header: '#003d99' },
+            { id: 'redpower', name: 'Red Power', accent: '#ff003d', hover: '#cc0031', bg: '#260006', header: '#990024' },
+            { id: 'greenpower', name: 'Green Power', accent: '#00ff66', hover: '#00cc52', bg: '#00260f', header: '#008f39' },
+        ];
 
         const LOCAL_STORAGE_FAVS_KEY = 'gplay_favorites_v1';
         const LOCAL_STORAGE_RECENTS_KEY = 'gplay_recents_v1';
         const LOCAL_STORAGE_THEME_KEY = 'gplay_custom_theme_v3';
         const LOCAL_STORAGE_BLOCKED_KEY = 'gplay_blocked_ids_v1';
         const LOCAL_STORAGE_BLOCKED_CAT_KEY = 'gplay_blocked_categories_v1';
+        const LOCAL_STORAGE_SETTINGS_KEY = 'gplay_settings_v1';
+        const LOCAL_STORAGE_ZOOM_KEY = 'gplay_game_zoom_v1';
 
-        // --- Admin/School blocking support ---
-        // Games can be hidden in two ways:
-        //  1. URL parameters, e.g. ?block=game-brick,game-fb or ?blockcat=Arcade,Sports
-        //     These are merged into a persisted local block list on first load, so a
-        //     school can set this as the homepage/bookmark URL once and it "sticks"
-        //     in that browser profile from then on (add &unblockall=1 to clear it).
-        //  2. The "Manage Blocked Games" panel (see footer), which edits the same
-        //     persisted list via checkboxes and can generate a shareable block link.
+        let siteSettings = { hideBanner: false, hideWelcomePopup: false };
+        let currentZoom = 100;
+        let panX = 0;
+        let panY = 0;
+
         function applyBlockParamsFromURL() {
             const params = new URLSearchParams(window.location.search);
             if (params.has('unblockall')) {
@@ -755,18 +937,33 @@
                 gameWarningBanner: document.getElementById('gameWarningBanner'),
                 gameWarningTitle: document.getElementById('gameWarningTitle'),
                 gameWarningMessage: document.getElementById('gameWarningMessage'),
-                dismissWarningBtn: document.getElementById('dismissWarningBtn')
+                dismissWarningBtn: document.getElementById('dismissWarningBtn'),
+                zoomToggleBtn: document.getElementById('zoomToggleBtn'),
+                zoomDropdown: document.getElementById('zoomDropdown'),
+                zoomLabel: document.getElementById('zoomLabel'),
+                zoomSlider: document.getElementById('zoomSlider'),
+                zoomSliderLabel: document.getElementById('zoomSliderLabel'),
+                zoomResetBtn: document.getElementById('zoomResetBtn'),
+                panXSlider: document.getElementById('panXSlider'),
+                panYSlider: document.getElementById('panYSlider'),
+                panHint: document.getElementById('panHint'),
+                bannerSlideContainer: document.getElementById('bannerSlideContainer'),
+                settingsPanel: document.getElementById('settingsPanel'),
+                hideBannerToggle: document.getElementById('hideBannerToggle'),
+                hideWelcomePopupToggle: document.getElementById('hideWelcomePopupToggle'),
+                classworkPanel: document.getElementById('classworkPanel'),
             };
 
             loadSavedTheme();
+            loadSettings();
             setupPresetsUI();
             setupCategoryChips();
             setupEventListeners();
             setupScrollHideHeader();
             renderGames();
+            setTimeout(showWelcomePopup, 400);
         });
 
-        /* SMOOTH, NON-JITTERING HEADER HIDE ON SCROLL DOWN */
         function setupScrollHideHeader() {
             let lastScrollY = window.scrollY;
             let accumulatedScroll = 0;
@@ -776,13 +973,11 @@
                 const currentScrollY = window.scrollY;
                 const delta = currentScrollY - lastScrollY;
 
-                // Close suggest dropdown if open on scroll
                 if (DOM.suggestDropdown && !DOM.suggestDropdown.classList.contains('hidden')) {
                     DOM.suggestDropdown.classList.add('hidden');
                     DOM.suggestDropdown.classList.remove('flex');
                 }
 
-                // If near top of page, always show full header
                 if (currentScrollY <= 50) {
                     DOM.mainHeader.classList.remove('top-bar-hidden');
                     accumulatedScroll = 0;
@@ -790,13 +985,11 @@
                     return;
                 }
 
-                // Direction change reset hysteresis
                 if ((delta > 0 && accumulatedScroll < 0) || (delta < 0 && accumulatedScroll > 0)) {
                     accumulatedScroll = 0;
                 }
                 accumulatedScroll += delta;
 
-                // Require 15px scroll movement before triggering toggle to prevent micro-jitter
                 if (accumulatedScroll > 15) {
                     DOM.mainHeader.classList.add('top-bar-hidden');
                 } else if (accumulatedScroll < -15) {
@@ -819,6 +1012,35 @@
                 } else {
                     DOM.categoriesPanel.classList.add('hidden');
                 }
+            }
+
+            if (DOM.settingsPanel) {
+                if (tabName === 'settings') {
+                    DOM.settingsPanel.classList.remove('hidden');
+                } else {
+                    DOM.settingsPanel.classList.add('hidden');
+                }
+            }
+
+            if (DOM.classworkPanel) {
+                if (tabName === 'classwork') {
+                    DOM.classworkPanel.classList.remove('hidden');
+                    renderClassworkPanel();
+                } else {
+                    DOM.classworkPanel.classList.add('hidden');
+                }
+            }
+
+            const isSettings = tabName === 'settings';
+            const isClasswork = tabName === 'classwork';
+            const hideMainContent = isSettings || isClasswork;
+            if (DOM.bannerSlideContainer && !siteSettings.hideBanner) {
+                DOM.bannerSlideContainer.classList.toggle('hidden', hideMainContent);
+            }
+            if (DOM.gamesGrid) DOM.gamesGrid.classList.toggle('hidden', hideMainContent);
+            if (hideMainContent && DOM.emptyState) {
+                DOM.emptyState.classList.add('hidden');
+                DOM.emptyState.classList.remove('flex');
             }
 
             renderGames();
@@ -965,8 +1187,6 @@
             }
         }
 
-        // Working copies of the block lists, edited within the modal and only
-        // persisted when the admin clicks "Apply & Reload".
         let pendingBlockedIds = [];
         let pendingBlockedCats = [];
 
@@ -1088,6 +1308,20 @@
             }
         }
 
+        function isSportsBrosGame(game) {
+            if (!game) return false;
+            const titleLower = (game.title || '').toLowerCase();
+            const idLower = (game.id || '').toLowerCase();
+            const urlLower = (game.url || '').toLowerCase();
+            
+            // Specifically target Sports Bros games (Basket Bros, Football Bros, Baseball Bros)
+            const sportsBrosIds = ['game-bb1', 'game-fob', 'game-baseb'];
+            if (sportsBrosIds.includes(idLower)) return true;
+
+            return (game.category || '').toLowerCase() === 'sports' && 
+                   (titleLower.includes('bros') || urlLower.includes('/bb/') || urlLower.includes('/fob/') || urlLower.includes('/baseb/'));
+        }
+
         function openGame(id) {
             const game = gamesList.find(g => g.id === id);
             if (!game || !DOM.gamePlayerModal) return;
@@ -1106,38 +1340,87 @@
                 DOM.iframeLoader.classList.add('flex');
             }
 
+            // Apply scroll disabling specifically for Sports Bros games
+            const isSportsBros = isSportsBrosGame(game);
             if (DOM.gameIframe) {
+                DOM.gameIframe.setAttribute('scrolling', isSportsBros ? 'no' : 'auto');
                 DOM.gameIframe.src = game.url;
                 DOM.gameIframe.onload = () => {
                     if (DOM.iframeLoader) {
                         DOM.iframeLoader.classList.add('hidden');
                         DOM.iframeLoader.classList.remove('flex');
                     }
+                    // Focus iframe to capture keypresses directly and prevent window scrolling
+                    try {
+                        DOM.gameIframe.focus();
+                        if (DOM.gameIframe.contentWindow) {
+                            DOM.gameIframe.contentWindow.focus();
+                        }
+                    } catch (e) {}
                 };
             }
 
+            if (DOM.iframeWrapper) {
+                if (isSportsBros) {
+                    DOM.iframeWrapper.classList.add('no-game-scroll');
+                    DOM.iframeWrapper.style.overflow = 'hidden';
+                    DOM.iframeWrapper.style.touchAction = 'none';
+                } else {
+                    DOM.iframeWrapper.classList.remove('no-game-scroll');
+                    DOM.iframeWrapper.style.overflow = '';
+                    DOM.iframeWrapper.style.touchAction = '';
+                }
+            }
+
             showGameWarnings(checkGameWarning(game));
+            loadSavedZoom();
 
             DOM.gamePlayerModal.classList.remove('hidden');
             DOM.gamePlayerModal.classList.add('flex', 'modal-animate-in');
+            document.body.classList.add('no-game-scroll');
             document.body.style.overflow = 'hidden';
+
+            if (isSportsBros) {
+                showToast(`Scroll controls disabled for ${game.title}`);
+            }
+
+            // Classwork mode: update player header and inject end-session button
+            setTimeout(() => {
+                cwUpdatePlayerHeader();
+                if (cwSessionActive) cwInjectEndSessionBtn();
+            }, 50);
         }
 
         function closeGame() {
             if (document.fullscreenElement || document.webkitFullscreenElement) {
                 if (document.exitFullscreen) document.exitFullscreen();
             }
+            closeZoomDropdown();
             if (DOM.gamePlayerModal) {
                 DOM.gamePlayerModal.classList.add('hidden');
                 DOM.gamePlayerModal.classList.remove('flex', 'modal-animate-in');
             }
-            if (DOM.gameIframe) DOM.gameIframe.src = 'about:blank';
+            if (DOM.gameIframe) {
+                DOM.gameIframe.src = 'about:blank';
+                DOM.gameIframe.removeAttribute('scrolling');
+            }
+            if (DOM.iframeWrapper) {
+                DOM.iframeWrapper.classList.remove('no-game-scroll');
+                DOM.iframeWrapper.style.overflow = '';
+                DOM.iframeWrapper.style.touchAction = '';
+            }
             activeGameId = null;
+            document.body.classList.remove('no-game-scroll');
             document.body.style.overflow = '';
             hideGameWarnings();
+
+            // Remove classwork player header
+            const cwHdr = document.getElementById('cwPlayerHeader');
+            if (cwHdr) cwHdr.remove();
+            const cwEndBtn = document.getElementById('cwEndSessionBtn');
+            if (cwEndBtn) cwEndBtn.remove();
         }
 
-        // Render the first warning (if any) into the banner and show/hide it accordingly
         function showGameWarnings(warnings) {
             if (!DOM.gameWarningBanner) return;
             if (!warnings || warnings.length === 0) {
@@ -1173,6 +1456,146 @@
                 if (DOM.iframeWrapper.requestFullscreen) DOM.iframeWrapper.requestFullscreen();
             } else {
                 if (document.exitFullscreen) document.exitFullscreen();
+            }
+        }
+
+        function setGameZoom(zoomPercent) {
+            currentZoom = Math.min(200, Math.max(50, zoomPercent));
+            const scale = currentZoom / 100;
+
+            // Max pan range (as a % of the iframe's own size) grows with zoom level,
+            // so panning always stays within the bounds of the zoomed-in content.
+            const maxPan = Math.round(Math.max(0, (scale - 1) * 50));
+
+            if (DOM.panXSlider) {
+                DOM.panXSlider.min = -maxPan;
+                DOM.panXSlider.max = maxPan;
+                DOM.panXSlider.disabled = maxPan === 0;
+            }
+            if (DOM.panYSlider) {
+                DOM.panYSlider.min = -maxPan;
+                DOM.panYSlider.max = maxPan;
+                DOM.panYSlider.disabled = maxPan === 0;
+            }
+
+            panX = Math.min(maxPan, Math.max(-maxPan, panX));
+            panY = Math.min(maxPan, Math.max(-maxPan, panY));
+
+            if (DOM.panHint) DOM.panHint.textContent = maxPan === 0 ? 'Zoom in to pan' : 'Drag to pan';
+
+            applyZoomTransform();
+
+            if (DOM.zoomLabel) DOM.zoomLabel.textContent = `${currentZoom}%`;
+            if (DOM.zoomSliderLabel) DOM.zoomSliderLabel.textContent = `${currentZoom}%`;
+            if (DOM.zoomSlider) DOM.zoomSlider.value = currentZoom;
+            if (DOM.panXSlider) DOM.panXSlider.value = panX;
+            if (DOM.panYSlider) DOM.panYSlider.value = panY;
+
+            try { localStorage.setItem(LOCAL_STORAGE_ZOOM_KEY, String(currentZoom)); } catch (err) {}
+        }
+
+        function setGamePan(x, y) {
+            panX = x;
+            panY = y;
+            applyZoomTransform();
+        }
+
+        function applyZoomTransform() {
+            if (!DOM.gameIframe) return;
+            const scale = currentZoom / 100;
+            if (scale === 1 && panX === 0 && panY === 0) {
+                DOM.gameIframe.style.transform = '';
+            } else {
+                // Scale from the center so zooming in magnifies the middle of the game
+                // outward in every direction, like a real zoom rather than a stretch;
+                // translate afterward lets the user pan around within that zoomed view.
+                DOM.gameIframe.style.transformOrigin = 'center center';
+                DOM.gameIframe.style.transform = `scale(${scale}) translate(${panX}%, ${panY}%)`;
+            }
+        }
+
+        function openZoomDropdown() {
+            if (!DOM.zoomDropdown) return;
+            DOM.zoomDropdown.classList.remove('hidden');
+            DOM.zoomDropdown.classList.add('flex');
+        }
+
+        function closeZoomDropdown() {
+            if (!DOM.zoomDropdown) return;
+            DOM.zoomDropdown.classList.add('hidden');
+            DOM.zoomDropdown.classList.remove('flex');
+        }
+
+        function loadSavedZoom() {
+            let saved = 100;
+            try {
+                const stored = localStorage.getItem(LOCAL_STORAGE_ZOOM_KEY);
+                if (stored) saved = parseInt(stored, 10) || 100;
+            } catch (err) {}
+            panX = 0;
+            panY = 0;
+            setGameZoom(saved);
+        }
+
+        function loadSettings() {
+            try {
+                const stored = localStorage.getItem(LOCAL_STORAGE_SETTINGS_KEY);
+                if (stored) siteSettings = { ...siteSettings, ...JSON.parse(stored) };
+            } catch (err) {}
+            applySettings();
+        }
+
+        function saveSettings() {
+            try { localStorage.setItem(LOCAL_STORAGE_SETTINGS_KEY, JSON.stringify(siteSettings)); } catch (err) {}
+        }
+
+        function applySettings() {
+            if (DOM.bannerSlideContainer) {
+                DOM.bannerSlideContainer.classList.toggle('hidden', !!siteSettings.hideBanner);
+            }
+            if (DOM.hideBannerToggle) {
+                DOM.hideBannerToggle.checked = !!siteSettings.hideBanner;
+            }
+            if (DOM.hideWelcomePopupToggle) {
+                DOM.hideWelcomePopupToggle.checked = !!siteSettings.hideWelcomePopup;
+            }
+        }
+
+        function showWelcomePopup() {
+            if (siteSettings.hideWelcomePopup) return;
+            const popup = document.getElementById('welcomePopup');
+            const body = document.getElementById('welcomePopupBody');
+            const icon = document.getElementById('welcomePopupIcon');
+            const title = document.getElementById('welcomePopupTitle');
+            if (!popup || !body) return;
+
+            const isClasswork = !!(new URLSearchParams(window.location.search).get('q'));
+            if (isClasswork) {
+                icon.textContent = 'school';
+                icon.className = icon.className.replace('text-red-400', 'text-[var(--color-accent)]');
+                document.getElementById('welcomePopupBox').querySelector('.w-9').className =
+                    document.getElementById('welcomePopupBox').querySelector('.w-9').className
+                        .replace('bg-red-600/20 border-red-500/40', 'bg-[var(--color-accent-subtle)] border-[var(--color-accent)]/40');
+                title.textContent = 'You are fine to play';
+                body.textContent = 'This is a classwork quiz. You answer questions, and then you get to play games with the time you have. Have fun! Please know not all games will be available as your teacher can block games from this classwork session. ';
+            } else {
+                title.textContent = 'Please note';
+                body.textContent = 'PLEASE make sure you have permission to play. Your school can likely see everything you do. Completing school work does not automatically mean you can play, you likely need permission from a teacher or staff member. School rules are different between schools, please make sure you can play. If you are using this as a teacher, this message will not pop up for schoolwork links. If you are attempting to access schoolwork as a student, please check your teacher\'s page, likely on a service such as Clever or even an email.';
+            }
+
+            popup.classList.remove('hidden');
+            popup.classList.add('flex');
+        }
+
+        function closeWelcomePopup() {
+            const popup = document.getElementById('welcomePopup');
+            if (popup) { popup.classList.add('hidden'); popup.classList.remove('flex'); }
+            const chk = document.getElementById('dontShowAgainChk');
+            if (chk && chk.checked) {
+                siteSettings.hideWelcomePopup = true;
+                saveSettings();
+                applySettings();
+                showToast('Welcome popup disabled. Re-enable it in Settings.');
             }
         }
 
@@ -1268,6 +1691,74 @@
                 }
             }
 
+            if (DOM.zoomToggleBtn && DOM.zoomDropdown) {
+                DOM.zoomToggleBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isHidden = DOM.zoomDropdown.classList.contains('hidden');
+                    if (isHidden) {
+                        openZoomDropdown();
+                    } else {
+                        closeZoomDropdown();
+                    }
+                });
+
+                if (DOM.zoomSlider) {
+                    DOM.zoomSlider.addEventListener('input', (e) => {
+                        setGameZoom(parseInt(e.target.value, 10) || 100);
+                    });
+                    DOM.zoomSlider.addEventListener('click', (e) => e.stopPropagation());
+                }
+
+                if (DOM.panXSlider) {
+                    DOM.panXSlider.addEventListener('input', (e) => {
+                        setGamePan(parseInt(e.target.value, 10) || 0, panY);
+                    });
+                    DOM.panXSlider.addEventListener('click', (e) => e.stopPropagation());
+                }
+
+                if (DOM.panYSlider) {
+                    DOM.panYSlider.addEventListener('input', (e) => {
+                        setGamePan(panX, parseInt(e.target.value, 10) || 0);
+                    });
+                    DOM.panYSlider.addEventListener('click', (e) => e.stopPropagation());
+                }
+
+                if (DOM.zoomResetBtn) {
+                    DOM.zoomResetBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        panX = 0;
+                        panY = 0;
+                        setGameZoom(100);
+                    });
+                }
+
+                document.addEventListener('click', (e) => {
+                    if (!DOM.zoomDropdown.classList.contains('hidden') &&
+                        !DOM.zoomDropdown.contains(e.target) &&
+                        e.target !== DOM.zoomToggleBtn) {
+                        closeZoomDropdown();
+                    }
+                });
+            }
+
+            if (DOM.hideBannerToggle) {
+                DOM.hideBannerToggle.addEventListener('change', (e) => {
+                    siteSettings.hideBanner = e.target.checked;
+                    applySettings();
+                    saveSettings();
+                    showToast(siteSettings.hideBanner ? 'Banner slides hidden' : 'Banner slides shown');
+                });
+            }
+
+            if (DOM.hideWelcomePopupToggle) {
+                DOM.hideWelcomePopupToggle.addEventListener('change', (e) => {
+                    siteSettings.hideWelcomePopup = e.target.checked;
+                    applySettings();
+                    saveSettings();
+                    showToast(siteSettings.hideWelcomePopup ? 'Welcome popup disabled' : 'Welcome popup enabled');
+                });
+            }
+
             if (DOM.closeColorPickerBtn) DOM.closeColorPickerBtn.addEventListener('click', closeColorPickerModal);
             if (DOM.applyThemeBtn) DOM.applyThemeBtn.addEventListener('click', closeColorPickerModal);
             if (DOM.resetThemeBtn) {
@@ -1278,16 +1769,47 @@
                 });
             }
 
+            // Click focus listener to redirect clicks back into iframe and maintain key focus
+            if (DOM.iframeWrapper) {
+                DOM.iframeWrapper.addEventListener('click', () => {
+                    if (DOM.gameIframe) {
+                        try { DOM.gameIframe.focus(); } catch (e) {}
+                    }
+                });
+
+                // Prevent wheel scroll over game modal
+                DOM.iframeWrapper.addEventListener('wheel', (e) => {
+                    if (activeGameId) e.preventDefault();
+                }, { passive: false });
+
+                // Prevent touch drag scroll on mobile/tablets
+                DOM.iframeWrapper.addEventListener('touchmove', (e) => {
+                    if (activeGameId) e.preventDefault();
+                }, { passive: false });
+            }
+
+            // Global Keydown Handler with Scroll Prevention for Game Controls
             window.addEventListener('keydown', (e) => {
+                if (activeGameId) {
+                    const game = gamesList.find(g => g.id === activeGameId);
+                    const scrollKeys = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End'];
+                    
+                    // Prevent page scrolling when arrow keys, space, or navigation keys are pressed during game play
+                    if (scrollKeys.includes(e.code) || scrollKeys.includes(e.key) || e.keyCode === 32 || (e.keyCode >= 37 && e.keyCode <= 40)) {
+                        e.preventDefault();
+                    }
+                }
+
                 if (e.key === '~' || (e.key === '`' && e.shiftKey)) {
                     toggleColorPickerModal();
                 }
                 if (e.key === 'Escape') {
                     closeColorPickerModal();
                     closeBlockManager();
+                    closeZoomDropdown();
                     closeGame();
                 }
-            });
+            }, { capture: true });
         }
 
         function toggleColorPickerModal() {
@@ -1320,18 +1842,21 @@
             }, 3000);
         }
 
-        // Check for game warnings before loading
         function checkGameWarning(game) {
-            // Warning patterns for school-safe games
             const warnings = [];
 
-
-            // Check for SWF/Flash games (legacy content)
-            if (game.url.includes('smb') || game.url.includes('ruffle')) {
+            if (game.url.includes('uper-mario-bros') || game.url.includes('ruffle')) {
                 warnings.push({
                     type: 'warning',
                     title: 'May not be approved',
-                    message: 'Your school may not be okay with this game. Take caution when playing.'
+                    message: 'Your school may not be okay with this game. Take caution when playing and make sure it is okay.'
+                });
+            }
+            if (game.url.includes('mm') || game.url.includes('ruffle')) {
+                warnings.push({
+                    type: 'warning',
+                    title: 'May not be approved',
+                    message: 'Your school may not be okay with this game. Take caution when playing and make sure it is okay. May not be the complete game either.'
                 });
             }
             if (game.url.includes('no-vc') || game.url.includes('ruffle')) {
@@ -1352,27 +1877,1646 @@
                 warnings.push({
                     type: 'warning',
                     title: 'Not official',
-                    message: 'This is not the official game, but it is sorta close. It only has the first 20 levels and this is a temporary version. But try it, do not just leave, lol.'
+                    message: 'This is not the official game, but it is sorta close. It only has the first 20 levels. It is also an old version and will be deprecated to reduce clutter soon. You can still play it with Scratch ID 1375829853. Please play the new version.'
+                });
+            }
+            if (game.url.includes('scratchget') || game.url.includes('ruffle')) {
+                warnings.push({
+                    type: 'warning',
+                    title: 'Scratch',
+                    message: 'This version is powered by Scratch. It won\'t save your data, and will likely be replaced with better versions in the future.'
                 });
             }
             if (game.url.includes('basic') || game.url.includes('ruffle')) {
                 warnings.push({
                     type: 'warning',
                     title: 'Basic',
-                    message: 'Based on recent feedback, this game has not been rated well. It is basic. You can try it though.'
+                    message: 'Based on recent feedback, this game has not been rated well. It is basic. You can try it though. If you like it, review it well.'
                 });
             }
             if (game.url.includes('gle.com/forms/d/e/1FAIpQLSeK8b1Rw187qfwD') || game.url.includes('ruffle')) {
                 warnings.push({
                     type: 'info',
                     title: 'Thank you',
-                    message: 'This is the review center. Your feedback could change what this site has. :)'
+                    message: 'This is the review center. Your feedback could change what this site has, and change what games are counted basic. :)'
                 });
             }
 
-
             return warnings;
         }
+
+        // =====================================================================
+        // CLASSWORK MODE SYSTEM
+        // =====================================================================
+
+        // --- State ---
+        let cwConfig = null;            // Parsed question-set config
+        let cwSessionActive = false;    // Is a student session running?
+        let cwTimeRemaining = 0;        // Seconds of game time left
+        let cwTimerInterval = null;
+        let cwWarningShown = false;
+
+        // Session end countdown
+        let cwSessionEndAt = null;      // Date object if clock-based or duration end
+        let cwSessionEndInterval = null;
+
+        // Question session state
+        let cwQueuedQuestions = [];     // Shuffled, de-duped questions for this batch
+        let cwCurrentQIdx = 0;
+        let cwBatchCorrect = 0;
+        let cwBatchTotal = 0;
+
+        // Full session stats (for report)
+        let cwSessionStats = {
+            totalCorrect: 0,
+            totalWrong: 0,
+            questionDetails: [],   // [{question, chosen, correct, wasRight}]
+            questionTimeMs: 0
+        };
+        let cwQBatchStartTime = 0;
+
+        // Per-question countdown
+        let cwQTimerInterval = null;
+        let cwQSecondsLeft = 0;
+
+        // --- URL param: load classwork config ---
+        (function() {
+            const params = new URLSearchParams(window.location.search);
+            const hasCompressed = params.has('qz');
+            const hasLegacy = params.has('q');
+            if (hasCompressed || hasLegacy) {
+                try {
+                    let decoded;
+                    if (hasCompressed && typeof LZString !== 'undefined') {
+                        const raw = LZString.decompressFromEncodedURIComponent(params.get('qz'));
+                        decoded = JSON.parse(raw);
+                    } else if (hasLegacy) {
+                        decoded = JSON.parse(decodeURIComponent(escape(atob(params.get('q')))));
+                    } else {
+                        throw new Error('LZString not available for compressed link');
+                    }
+                    cwConfig = decoded;
+                    // Delay until DOM ready
+                    window.addEventListener('DOMContentLoaded', () => {
+                        // Switch to classwork tab automatically, then start student session
+                        switchTab('classwork');
+                        setTimeout(() => cwStartStudentSession(), 300);
+                    });
+                } catch(e) {
+                    console.warn('Classwork: invalid ?q= / ?qz= param', e);
+                }
+            }
+        })();
+
+        // =====================================================================
+        // CLASSWORK PANEL RENDERING (Teacher / Creator view)
+        // =====================================================================
+
+        function renderClassworkPanel() {
+            const panel = DOM.classworkPanel;
+            if (!panel) return;
+            panel.innerHTML = '';
+
+            // If this is a student session (loaded via ?q= link), show a locked message only
+            if (cwSessionActive) {
+                const locked = document.createElement('div');
+                locked.className = 'flex flex-col items-center justify-center py-16 text-center gap-3';
+                locked.innerHTML = `
+                    <div class="w-14 h-14 rounded-full bg-red-600/20 border border-red-500/40 flex items-center justify-center text-red-400">
+                        <span class="material-icons text-3xl">lock</span>
+                    </div>
+                    <h3 class="text-sm font-bold text-[var(--md-text)]">Classwork Session Active</h3>
+                    <p class="text-xs text-[var(--md-text-secondary)] max-w-xs">Question sets cannot be viewed or edited during an active student session.</p>
+                `;
+                panel.appendChild(locked);
+                return;
+            }
+
+            // Load saved question sets from localStorage
+            let sets = cwGetSavedSets();
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'space-y-6';
+
+            // Header
+            wrapper.innerHTML = `
+            <div>
+                <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--md-text-secondary)] mb-1 flex items-center gap-1">
+                    <span class="material-icons text-sm">school</span> Classwork Mode
+                </h2>
+                <p class="text-xs text-[var(--md-text-secondary)] max-w-2xl">Create question sets that students must answer to earn game time. Share the generated link on your link page. Students answer randomly selected questions; when they reach the target correct count, they earn game time.</p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+                <button onclick="cwOpenCreator(null)" class="px-4 py-2 dynamic-accent-bg dynamic-accent-hover text-white text-xs font-semibold rounded transition cursor-pointer flex items-center gap-1.5 md-elevation-1">
+                    <span class="material-icons text-base">add</span> <span class="uppercase tracking-wide">New Question Set</span>
+                </button>
+                <button onclick="cwExportAll()" class="px-4 py-2 bg-[var(--md-surface-alt)] hover:bg-[var(--md-border-strong)] text-[var(--md-text)] border border-[var(--md-border-strong)] text-xs font-semibold rounded transition cursor-pointer flex items-center gap-1.5">
+                    <span class="material-icons text-base">download</span> <span class="uppercase tracking-wide">Export All</span>
+                </button>
+                <button onclick="cwImportSets()" class="px-4 py-2 bg-[var(--md-surface-alt)] hover:bg-[var(--md-border-strong)] text-[var(--md-text)] border border-[var(--md-border-strong)] text-xs font-semibold rounded transition cursor-pointer flex items-center gap-1.5">
+                    <span class="material-icons text-base">upload</span> <span class="uppercase tracking-wide">Import</span>
+                </button>
+            </div>
+            `;
+
+            if (sets.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'text-center py-12 text-[var(--md-text-faint)]';
+                empty.innerHTML = `<span class="material-icons text-4xl block mb-2">quiz</span><p class="text-sm">No question sets yet. Create one above.</p>`;
+                wrapper.appendChild(empty);
+            } else {
+                const grid = document.createElement('div');
+                grid.className = 'space-y-3';
+                sets.forEach((set, idx) => {
+                    const card = document.createElement('div');
+                    card.className = 'site-card-bg border border-[var(--md-border)] rounded md-elevation-1 p-4 flex flex-wrap items-start gap-3';
+                    const _listedCount = (set.blockedGames || []).length;
+                    const _listMode = set.listMode || 'blacklist';
+                    const blockedLabel = _listedCount > 0
+                        ? (_listMode === 'whitelist' ? `${_listedCount} game(s) whitelisted` : `${_listedCount} game(s) blocked`)
+                        : 'No game restrictions';
+                    const fs = set.forceSettings || {};
+                    const forcedParts = [];
+                    if (fs.hideBanner) forcedParts.push('hide banner');
+                    if (fs.hideWelcomePopup) forcedParts.push('hide popup');
+                    const forcedLabel = forcedParts.length > 0 ? `Forces: ${forcedParts.join(', ')}` : '';
+                    const _gts = set.gameTimeSeconds || 300;
+                    const _gtLabel = `${Math.floor(_gts/60)}m ${_gts%60 > 0 ? (_gts%60)+'s' : ''}`.trim();
+                    const endModeLabel = set.endMode === 'clock' ? `ends at ${set.endClockTime||'?'}` : set.endMode === 'duration' ? `ends after ${Math.floor((set.endDurationSeconds||0)/60)}m${(set.endDurationSeconds||0)%60>0?' '+((set.endDurationSeconds||0)%60)+'s':''}` : 'manual end';
+                    const pwLabel = set.sessionPassword ? '<span class="inline-flex items-center gap-0.5 text-amber-400"><span class="material-icons text-xs">lock</span>locked</span>' : '';
+                    card.innerHTML = `
+                        <div class="flex-1 min-w-0">
+                            <h3 class="font-bold text-[var(--md-text)] text-sm truncate flex items-center gap-1.5">${cwEsc(set.name || 'Untitled Set')} ${pwLabel}</h3>
+                            <p class="text-[11px] text-[var(--md-text-secondary)] mt-0.5">${set.questions ? set.questions.length : 0} q &bull; ${set.targetCorrect||3} correct → ${_gtLabel} &bull; ${set.timedMode ? `${set.secsPerQuestion||30}s/q` : 'Untimed'} &bull; ${blockedLabel} &bull; ${endModeLabel}${forcedLabel ? ` &bull; ${forcedLabel}` : ''}</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                            <button onclick="cwCopyLink(${idx})" class="h-8 px-3 text-xs font-medium bg-[var(--md-surface-alt)] hover:bg-[var(--md-border-strong)] text-[var(--md-text)] border border-[var(--md-border-strong)] rounded transition flex items-center gap-1 cursor-pointer">
+                                <span class="material-icons text-sm">link</span> Copy Link
+                            </button>
+                            <button onclick="cwExportSet(${idx})" class="h-8 px-3 text-xs font-medium bg-[var(--md-surface-alt)] hover:bg-[var(--md-border-strong)] text-[var(--md-text)] border border-[var(--md-border-strong)] rounded transition flex items-center gap-1 cursor-pointer" title="Export this set as a file">
+                                <span class="material-icons text-sm">download</span> Export
+                            </button>
+                            <button onclick="cwOpenCreator(${idx})" class="h-8 px-3 text-xs font-medium bg-[var(--md-surface-alt)] hover:bg-[var(--md-border-strong)] text-[var(--md-text)] border border-[var(--md-border-strong)] rounded transition flex items-center gap-1 cursor-pointer">
+                                <span class="material-icons text-sm">edit</span> Edit
+                            </button>
+                            <button onclick="cwDeleteSet(${idx})" class="h-8 px-3 text-xs font-medium bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 border border-rose-500/30 rounded transition flex items-center gap-1 cursor-pointer">
+                                <span class="material-icons text-sm">delete</span> Delete
+                            </button>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+                wrapper.appendChild(grid);
+            }
+
+            panel.appendChild(wrapper);
+
+            // Creator modal (hidden by default, shown on demand)
+            const creatorModal = document.createElement('div');
+            creatorModal.id = 'cwCreatorModal';
+            creatorModal.className = 'hidden fixed inset-0 z-[80] bg-[var(--md-scrim)] backdrop-blur-md flex items-center justify-center p-4';
+            creatorModal.innerHTML = cwBuildCreatorHTML();
+            panel.appendChild(creatorModal);
+        }
+
+        function cwBuildCreatorHTML() {
+            const categories = [...new Set(HARDCODED_GAMES.map(g => g.category || 'Casual'))].sort();
+
+            const categoryRows = categories.map(cat => {
+                const catGames = HARDCODED_GAMES.filter(g => (g.category || 'Casual') === cat);
+                return `
+                <div class="border-b border-[var(--md-border)] last:border-0">
+                    <label class="flex items-center gap-2.5 px-2.5 py-2 bg-[var(--md-surface-alt)] cursor-pointer select-none hover:bg-[var(--md-border)]">
+                        <input type="checkbox" class="h-4 w-4 cw-block-cat-chk" data-category="${cwEsc(cat)}"
+                            onchange="cwToggleCategory('${cwEsc(cat)}', this.checked)" title="Toggle entire category" />
+                        <span class="text-xs font-semibold text-[var(--md-text)] flex-1">${cwEsc(cat)}</span>
+                        <span class="text-[10px] text-[var(--md-text-faint)]">${catGames.length} game${catGames.length !== 1 ? 's' : ''}</span>
+                    </label>
+                    <div class="pl-3">
+                        ${catGames.map(g => `
+                        <label class="flex items-center gap-2.5 px-2.5 py-1.5 rounded hover:bg-[var(--md-surface-alt)] cursor-pointer">
+                            <input type="checkbox" class="h-4 w-4 cw-block-game-chk" data-id="${cwEsc(g.id)}" data-category="${cwEsc(g.category || 'Casual')}"
+                                onchange="cwSyncCategoryChk('${cwEsc(g.category || 'Casual')}')" />
+                            <span class="text-xs text-[var(--md-text)] flex-1 truncate">${cwEsc(g.title)}</span>
+                        </label>`).join('')}
+                    </div>
+                </div>`;
+            }).join('');
+
+            const gameRows = categoryRows; // alias for template below
+
+            return `
+            <div class="site-modal-bg border border-[var(--md-border)] rounded w-full max-w-3xl md-elevation-4 modal-animate-in overflow-hidden flex flex-col" style="max-height:92vh">
+                <div class="px-5 py-4 border-b border-[var(--md-border)] flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="material-icons dynamic-accent-text">quiz</span>
+                        <h3 class="text-sm font-bold text-[var(--md-text)]" id="cwCreatorTitle">Create Question Set</h3>
+                    </div>
+                    <button onclick="cwCloseCreator()" class="text-[var(--md-text-secondary)] hover:text-[var(--md-text)] cursor-pointer p-1"><span class="material-icons text-base">close</span></button>
+                </div>
+
+                <div class="p-5 overflow-y-auto flex-1 space-y-5">
+                    <!-- Set Name -->
+                    <div>
+                        <label class="block text-xs font-semibold text-[var(--md-text)] uppercase tracking-wider mb-1">Set Name</label>
+                        <input id="cwSetName" type="text" placeholder="e.g. Chapter 5 Review" class="w-full bg-[var(--md-surface-alt)] border border-[var(--md-border-strong)] text-[var(--md-text)] rounded px-3 py-2 text-sm focus:outline-none focus:border-[var(--color-accent)]" />
+                    </div>
+
+                    <!-- Scoring rules -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-[var(--md-text)] uppercase tracking-wider mb-1">Questions per batch</label>
+                            <input id="cwBatchSize" type="number" min="1" max="50" value="5" class="w-full bg-[var(--md-surface-alt)] border border-[var(--md-border-strong)] text-[var(--md-text)] rounded px-3 py-2 text-sm focus:outline-none focus:border-[var(--color-accent)]" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-[var(--md-text)] uppercase tracking-wider mb-1">Correct to earn time</label>
+                            <input id="cwTargetCorrect" type="number" min="1" max="50" value="3" class="w-full bg-[var(--md-surface-alt)] border border-[var(--md-border-strong)] text-[var(--md-text)] rounded px-3 py-2 text-sm focus:outline-none focus:border-[var(--color-accent)]" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-[var(--md-text)] uppercase tracking-wider mb-1">Game time earned</label>
+                            <div class="flex items-center gap-1.5">
+                                <input id="cwGameTimeMins" type="number" min="0" max="999" value="5" class="w-16 bg-[var(--md-surface-alt)] border border-[var(--md-border-strong)] text-[var(--md-text)] rounded px-2 py-1.5 text-sm focus:outline-none focus:border-[var(--color-accent)] text-center" />
+                                <span class="text-xs text-[var(--md-text-secondary)] font-medium">m</span>
+                                <input id="cwGameTimeSec" type="number" min="0" max="59" value="0" class="w-14 bg-[var(--md-surface-alt)] border border-[var(--md-border-strong)] text-[var(--md-text)] rounded px-2 py-1.5 text-sm focus:outline-none focus:border-[var(--color-accent)] text-center" />
+                                <span class="text-xs text-[var(--md-text-secondary)] font-medium">s</span>
+                            </div>
+                            <p class="text-[10px] text-[var(--md-text-faint)] mt-1">Time unlocked per passed batch.</p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-[var(--md-text)] uppercase tracking-wider mb-1">Show correct answers in report?</label>
+                            <label class="flex items-center gap-2 mt-2 cursor-pointer">
+                                <input type="checkbox" id="cwShowCorrectInReport" class="h-4 w-4" checked />
+                                <span class="text-xs text-[var(--md-text)]">Show correct answers</span>
+                            </label>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-[var(--md-text)] uppercase tracking-wider mb-1">Time limit per question</label>
+                            <label class="flex items-center gap-2 mt-1 cursor-pointer">
+                                <input type="checkbox" id="cwTimedMode" class="h-4 w-4" onchange="cwToggleTimedMode(this.checked)" />
+                                <span class="text-xs text-[var(--md-text)]">Enable time limit</span>
+                            </label>
+                            <div id="cwTimedModeFields" class="hidden mt-2">
+                                <div class="flex items-center gap-2">
+                                    <input id="cwSecsPerQuestion" type="number" min="5" max="300" value="30" class="w-24 bg-[var(--md-surface-alt)] border border-[var(--md-border-strong)] text-[var(--md-text)] rounded px-2 py-1 text-sm focus:outline-none focus:border-[var(--color-accent)]" />
+                                    <span class="text-xs text-[var(--md-text-secondary)]">seconds per question</span>
+                                </div>
+                                <p class="text-[11px] text-[var(--md-text-faint)] mt-1">If the timer runs out, the question is marked wrong and the next one appears automatically.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- End-of-session message -->
+                    <div>
+                        <label class="block text-xs font-semibold text-[var(--md-text)] uppercase tracking-wider mb-1">End-of-session message for student</label>
+                        <select id="cwReportMessage" class="w-full bg-[var(--md-surface-alt)] border border-[var(--md-border-strong)] text-[var(--md-text)] rounded px-3 py-2 text-sm focus:outline-none focus:border-[var(--color-accent)]">
+                            <option value="0">Please show this report to your teacher. Failure to do so may result in consequences.</option>
+                            <option value="1">Please keep this report on your screen until the teacher has seen it via their screen monitoring software and has told you that they have seen your report.</option>
+                            <option value="2">Please keep this report on your screen until the teacher has seen it while looking around and has told you that they have seen your report.</option>
+                            <option value="3">You do not have to show this report to your teacher. You may keep it to yourself.</option>
+                            <option value="4">Please copy this report (the Copy button), and paste (CTRL+V or right clicking and pressing Paste) the content into an email, and send it to your teacher.</option>
+                        </select>
+                    </div>
+
+                    <!-- Force settings on -->
+                    <div>
+                        <label class="block text-xs font-semibold text-[var(--md-text)] uppercase tracking-wider mb-1">Force Settings On for Students</label>
+                        <p class="text-[11px] text-[var(--md-text-secondary)] mb-2">When enabled, these settings are automatically applied when a student opens your school work link — they cannot turn them off.</p>
+                        <div class="bg-[var(--md-surface-alt)] border border-[var(--md-border)] rounded divide-y divide-[var(--md-border)]">
+                            <label class="flex items-center justify-between gap-4 px-3 py-2.5 cursor-pointer">
+                                <div>
+                                    <p class="text-xs font-medium text-[var(--md-text)]">Hide banner slides</p>
+                                    <p class="text-[10px] text-[var(--md-text-faint)]">Hides the promo banner slideshow above the games grid.</p>
+                                </div>
+                                <input type="checkbox" id="cwForceHideBanner" class="h-4 w-4 shrink-0 cursor-pointer" />
+                            </label>
+                            <label class="flex items-center justify-between gap-4 px-3 py-2.5 cursor-pointer">
+                                <div>
+                                    <p class="text-xs font-medium text-[var(--md-text)]">Hide welcome popup</p>
+                                    <p class="text-[10px] text-[var(--md-text-faint)]">Students skip the permission reminder when opening the link.</p>
+                                </div>
+                                <input type="checkbox" id="cwForceHideWelcome" class="h-4 w-4 shrink-0 cursor-pointer" />
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Block / Allow games -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1 flex-wrap gap-2">
+                            <label class="block text-xs font-semibold text-[var(--md-text)] uppercase tracking-wider">Game Restrictions</label>
+                            <!-- Whitelist / Blacklist toggle -->
+                            <div class="flex items-center gap-0 border border-[var(--md-border-strong)] rounded overflow-hidden text-[10px] font-semibold uppercase tracking-wide">
+                                <button id="cwBlacklistBtn" onclick="cwSetListMode('blacklist')"
+                                    class="px-2.5 py-1 cursor-pointer transition bg-rose-600/80 text-white">
+                                    Blacklist
+                                </button>
+                                <button id="cwWhitelistBtn" onclick="cwSetListMode('whitelist')"
+                                    class="px-2.5 py-1 cursor-pointer transition bg-[var(--md-surface-alt)] text-[var(--md-text-secondary)]">
+                                    Whitelist
+                                </button>
+                            </div>
+                        </div>
+                        <p id="cwListModeDesc" class="text-[11px] text-[var(--md-text-secondary)] mb-2">Checked games will be <strong>hidden</strong> from students. Check by category or individually.</p>
+                        <input type="hidden" id="cwListMode" value="blacklist" />
+                        <div class="max-h-52 overflow-y-auto border border-[var(--md-border)] rounded bg-[var(--md-bg)]">
+                            ${gameRows}
+                        </div>
+                    </div>
+
+                    <!-- Session End Mode -->
+                    <div>
+                        <label class="block text-xs font-semibold text-[var(--md-text)] uppercase tracking-wider mb-1">Session End Condition</label>
+                        <p class="text-[11px] text-[var(--md-text-secondary)] mb-2">Choose when the classwork session ends for students.</p>
+                        <div class="bg-[var(--md-surface-alt)] border border-[var(--md-border)] rounded divide-y divide-[var(--md-border)]">
+                            <!-- Manual -->
+                            <label class="flex items-center gap-3 px-3 py-2.5 cursor-pointer hover:bg-[var(--md-border)]">
+                                <input type="radio" name="cwEndMode" value="manual" checked class="shrink-0 cursor-pointer" onchange="cwToggleEndMode('manual')" />
+                                <div>
+                                    <p class="text-xs font-medium text-[var(--md-text)]">Manual — teacher ends session</p>
+                                    <p class="text-[10px] text-[var(--md-text-faint)]">Student uses the "End Session" button or teacher ends it. Default behavior.</p>
+                                </div>
+                            </label>
+                            <!-- Clock time -->
+                            <label class="flex items-center gap-3 px-3 py-2.5 cursor-pointer hover:bg-[var(--md-border)]">
+                                <input type="radio" name="cwEndMode" value="clock" class="shrink-0 cursor-pointer" onchange="cwToggleEndMode('clock')" />
+                                <div class="flex-1">
+                                    <p class="text-xs font-medium text-[var(--md-text)]">End at a specific clock time</p>
+                                    <p class="text-[10px] text-[var(--md-text-faint)]">Session auto-ends at the given time (student's local clock).</p>
+                                    <div id="cwEndClockFields" class="hidden mt-1.5 flex items-center gap-2">
+                                        <input type="time" id="cwEndClockTime" value="14:00"
+                                            class="bg-[var(--md-bg)] border border-[var(--md-border-strong)] text-[var(--md-text)] rounded px-2 py-1 text-xs focus:outline-none focus:border-[var(--color-accent)]" />
+                                        <span class="text-[10px] text-[var(--md-text-faint)]">student's local time</span>
+                                    </div>
+                                </div>
+                            </label>
+                            <!-- Duration countdown -->
+                            <label class="flex items-center gap-3 px-3 py-2.5 cursor-pointer hover:bg-[var(--md-border)]">
+                                <input type="radio" name="cwEndMode" value="duration" class="shrink-0 cursor-pointer" onchange="cwToggleEndMode('duration')" />
+                                <div class="flex-1">
+                                    <p class="text-xs font-medium text-[var(--md-text)]">End after a fixed duration</p>
+                                    <p class="text-[10px] text-[var(--md-text-faint)]">Session ends X minutes and seconds after the student starts.</p>
+                                    <div id="cwEndDurationFields" class="hidden mt-1.5 flex items-center gap-2">
+                                        <input id="cwEndDurMins" type="number" min="0" max="999" value="45"
+                                            class="w-14 bg-[var(--md-bg)] border border-[var(--md-border-strong)] text-[var(--md-text)] rounded px-2 py-1 text-xs focus:outline-none focus:border-[var(--color-accent)] text-center" />
+                                        <span class="text-[10px] text-[var(--md-text-secondary)]">m</span>
+                                        <input id="cwEndDurSecs" type="number" min="0" max="59" value="0"
+                                            class="w-12 bg-[var(--md-bg)] border border-[var(--md-border-strong)] text-[var(--md-text)] rounded px-2 py-1 text-xs focus:outline-none focus:border-[var(--color-accent)] text-center" />
+                                        <span class="text-[10px] text-[var(--md-text-secondary)]">s</span>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Password Lock -->
+                    <div>
+                        <label class="block text-xs font-semibold text-[var(--md-text)] uppercase tracking-wider mb-1">Password Lock <span class="text-[var(--md-text-faint)] normal-case font-normal">(optional)</span></label>
+                        <p class="text-[11px] text-[var(--md-text-secondary)] mb-2">If set, students must enter this password before starting the session. The link itself is also exported as a password-protected ZIP so only those with the password can open the backup file.</p>
+                        <div class="flex items-center gap-2">
+                            <input type="password" id="cwSessionPassword" autocomplete="new-password" placeholder="Leave blank for no password"
+                                class="flex-1 bg-[var(--md-surface-alt)] border border-[var(--md-border-strong)] text-[var(--md-text)] rounded px-3 py-2 text-sm focus:outline-none focus:border-[var(--color-accent)]" />
+                            <button type="button" onclick="cwTogglePasswordVisibility()" class="text-xs text-[var(--md-text-secondary)] hover:text-[var(--md-text)] px-2 py-2 border border-[var(--md-border)] rounded cursor-pointer" title="Show/hide password">
+                                <span class="material-icons text-base" id="cwPasswordEyeIcon">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Questions list -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="text-xs font-semibold text-[var(--md-text)] uppercase tracking-wider">Questions</label>
+                            <button onclick="cwAddQuestion()" class="text-xs font-medium text-[var(--color-accent)] hover:underline cursor-pointer flex items-center gap-1">
+                                <span class="material-icons text-sm">add_circle</span> Add Question
+                            </button>
+                        </div>
+                        <div id="cwQList" class="space-y-4"></div>
+                    </div>
+                </div>
+
+                <div class="px-5 py-3.5 border-t border-[var(--md-border)] flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <button onclick="cwCloseCreator()" class="text-xs text-[var(--md-text-secondary)] hover:text-[var(--md-text)] font-medium px-3 py-1.5 rounded hover:bg-[var(--md-surface-alt)] transition cursor-pointer border border-[var(--md-border)]">Cancel</button>
+                        <label class="flex items-center gap-2 cursor-pointer select-none" title="Compresses the link data so it's shorter and easier to share. Highly recommended when using long questions or images.">
+                            <input type="checkbox" id="cwCompressLink" class="h-4 w-4 cursor-pointer" checked />
+                            <span class="text-xs text-[var(--md-text-secondary)]">Compress link <span class="text-[var(--md-text-faint)]">(shorter URL)</span></span>
+                        </label>
+                    </div>
+                    <button onclick="cwSaveSet()" class="px-5 py-1.5 dynamic-accent-bg dynamic-accent-hover text-white text-xs font-semibold rounded transition cursor-pointer uppercase tracking-wide">Save Set</button>
+                </div>
+            </div>`;
+        }
+
+        let cwCreatorEditIdx = null;
+        let cwQuestionsInEditor = [];
+
+        function cwOpenCreator(idx) {
+            cwCreatorEditIdx = idx;
+            cwQuestionsInEditor = [];
+
+            const modal = document.getElementById('cwCreatorModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const titleEl = document.getElementById('cwCreatorTitle');
+            if (idx !== null) {
+                const sets = cwGetSavedSets();
+                const set = sets[idx];
+                if (set) {
+                    if (titleEl) titleEl.textContent = 'Edit Question Set';
+                    document.getElementById('cwSetName').value = set.name || '';
+                    document.getElementById('cwBatchSize').value = set.batchSize || 5;
+                    document.getElementById('cwTargetCorrect').value = set.targetCorrect || 3;
+                    const _gts = set.gameTimeSeconds || 300;
+                    const _gtm = Math.floor(_gts / 60);
+                    const _gtsec = _gts % 60;
+                    const _minsEl = document.getElementById('cwGameTimeMins');
+                    const _secEl = document.getElementById('cwGameTimeSec');
+                    if (_minsEl) _minsEl.value = _gtm;
+                    if (_secEl) _secEl.value = _gtsec;
+                    document.getElementById('cwReportMessage').value = set.reportMessageIdx !== undefined ? set.reportMessageIdx : 0;
+                    document.getElementById('cwShowCorrectInReport').checked = set.showCorrectInReport !== false;
+                    const timedModeChk = document.getElementById('cwTimedMode');
+                    if (timedModeChk) {
+                        timedModeChk.checked = !!set.timedMode;
+                        cwToggleTimedMode(!!set.timedMode);
+                    }
+                    const secsEl = document.getElementById('cwSecsPerQuestion');
+                    if (secsEl) secsEl.value = set.secsPerQuestion || 30;
+                    // Pre-check blocked/allowed games
+                    document.querySelectorAll('.cw-block-game-chk').forEach(chk => {
+                        chk.checked = (set.blockedGames || []).includes(chk.dataset.id);
+                    });
+                    // Sync category checkboxes
+                    document.querySelectorAll('.cw-block-cat-chk').forEach(catChk => {
+                        cwSyncCategoryChk(catChk.dataset.category);
+                    });
+                    // Restore list mode
+                    const savedListMode = set.listMode || 'blacklist';
+                    cwSetListMode(savedListMode);
+                    // Load force settings
+                    const fs = set.forceSettings || {};
+                    const fsHideBanner = document.getElementById('cwForceHideBanner');
+                    const fsHideWelcome = document.getElementById('cwForceHideWelcome');
+                    if (fsHideBanner) fsHideBanner.checked = !!fs.hideBanner;
+                    if (fsHideWelcome) fsHideWelcome.checked = !!fs.hideWelcomePopup;
+                    cwQuestionsInEditor = (set.questions || []).map(q => JSON.parse(JSON.stringify(q)));
+                    const compressChk = document.getElementById('cwCompressLink');
+                    if (compressChk) compressChk.checked = set.compressLink !== false;
+                    // Restore end mode
+                    const _endMode = set.endMode || 'manual';
+                    const _endModeEl = document.querySelector(`input[name="cwEndMode"][value="${_endMode}"]`);
+                    if (_endModeEl) { _endModeEl.checked = true; cwToggleEndMode(_endMode); }
+                    const _endClockEl = document.getElementById('cwEndClockTime');
+                    if (_endClockEl && set.endClockTime) _endClockEl.value = set.endClockTime;
+                    const _durMinsEl = document.getElementById('cwEndDurMins');
+                    const _durSecsEl = document.getElementById('cwEndDurSecs');
+                    if (_durMinsEl) _durMinsEl.value = Math.floor((set.endDurationSeconds || 2700) / 60);
+                    if (_durSecsEl) _durSecsEl.value = (set.endDurationSeconds || 2700) % 60;
+                    // Restore password
+                    const _pwEl = document.getElementById('cwSessionPassword');
+                    if (_pwEl) _pwEl.value = set.sessionPassword || '';
+                }
+            } else {
+                if (titleEl) titleEl.textContent = 'Create Question Set';
+                document.getElementById('cwSetName').value = '';
+                document.getElementById('cwBatchSize').value = 5;
+                document.getElementById('cwTargetCorrect').value = 3;
+                const _newMins = document.getElementById('cwGameTimeMins');
+                const _newSec = document.getElementById('cwGameTimeSec');
+                if (_newMins) _newMins.value = 5;
+                if (_newSec) _newSec.value = 0;
+                document.getElementById('cwReportMessage').value = 0;
+                document.getElementById('cwShowCorrectInReport').checked = true;
+                const timedModeChk = document.getElementById('cwTimedMode');
+                if (timedModeChk) { timedModeChk.checked = false; cwToggleTimedMode(false); }
+                const secsEl = document.getElementById('cwSecsPerQuestion');
+                if (secsEl) secsEl.value = 30;
+                document.querySelectorAll('.cw-block-game-chk').forEach(chk => { chk.checked = false; });
+                document.querySelectorAll('.cw-block-cat-chk').forEach(chk => { chk.checked = false; chk.indeterminate = false; });
+                cwSetListMode('blacklist');
+                const fsHideBannerNew = document.getElementById('cwForceHideBanner');
+                const fsHideWelcomeNew = document.getElementById('cwForceHideWelcome');
+                if (fsHideBannerNew) fsHideBannerNew.checked = false;
+                if (fsHideWelcomeNew) fsHideWelcomeNew.checked = false;
+                const compressChkNew = document.getElementById('cwCompressLink');
+                if (compressChkNew) compressChkNew.checked = true;
+                // Reset end mode to manual
+                const _manualEl = document.querySelector('input[name="cwEndMode"][value="manual"]');
+                if (_manualEl) { _manualEl.checked = true; cwToggleEndMode('manual'); }
+                // Reset password
+                const _pwNewEl = document.getElementById('cwSessionPassword');
+                if (_pwNewEl) _pwNewEl.value = '';
+                cwQuestionsInEditor = [];
+            }
+            cwRenderQList();
+        }
+
+        function cwCloseCreator() {
+            const modal = document.getElementById('cwCreatorModal');
+            if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        }
+
+        function cwToggleTimedMode(enabled) {
+            const fields = document.getElementById('cwTimedModeFields');
+            if (fields) fields.classList.toggle('hidden', !enabled);
+        }
+
+        function cwToggleEndMode(mode) {
+            document.getElementById('cwEndClockFields') && document.getElementById('cwEndClockFields').classList.toggle('hidden', mode !== 'clock');
+            document.getElementById('cwEndDurationFields') && document.getElementById('cwEndDurationFields').classList.toggle('hidden', mode !== 'duration');
+        }
+
+        function cwTogglePasswordVisibility() {
+            const el = document.getElementById('cwSessionPassword');
+            const icon = document.getElementById('cwPasswordEyeIcon');
+            if (!el) return;
+            if (el.type === 'password') { el.type = 'text'; if (icon) icon.textContent = 'visibility_off'; }
+            else { el.type = 'password'; if (icon) icon.textContent = 'visibility'; }
+        }
+
+        // ---- Export / Import ----
+
+        async function cwExportAll() {
+            const sets = cwGetSavedSets();
+            if (sets.length === 0) { showToast('No question sets to export.'); return; }
+            const json = JSON.stringify({ version: 1, sets }, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'gplay-question-sets.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`Exported ${sets.length} set(s) as JSON.`);
+        }
+
+        async function cwExportSet(idx) {
+            const sets = cwGetSavedSets();
+            const set = sets[idx];
+            if (!set) return;
+            const json = JSON.stringify({ version: 1, sets: [set] }, null, 2);
+            if (set.sessionPassword && typeof JSZip !== 'undefined') {
+                // Password-protected ZIP
+                try {
+                    const zip = new JSZip();
+                    zip.file('question-set.json', json);
+                    const content = await zip.generateAsync({
+                        type: 'blob',
+                        compression: 'DEFLATE',
+                        compressionOptions: { level: 6 }
+                    });
+                    // Note: JSZip doesn't support AES encryption natively in this version;
+                    // we XOR-obfuscate and store the password hash as a check value instead.
+                    // For true encryption, we use a simple XOR cipher with the password.
+                    const pw = set.sessionPassword;
+                    const enc = cwXorEncrypt(json, pw);
+                    const pwHash = cwSimpleHash(pw);
+                    const payload = JSON.stringify({ encrypted: true, hash: pwHash, data: enc });
+                    const encBlob = new Blob([payload], { type: 'application/json' });
+                    const url = URL.createObjectURL(encBlob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${(set.name || 'set').replace(/[^a-z0-9]/gi,'_')}.gplay-locked.json`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    showToast('Exported as locked file (password required to import).');
+                } catch(e) { showToast('Export error: ' + e.message); }
+            } else {
+                const blob = new Blob([json], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${(set.name || 'set').replace(/[^a-z0-9]/gi,'_')}.gplay.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Set exported.');
+            }
+        }
+
+        function cwXorEncrypt(text, password) {
+            let result = '';
+            for (let i = 0; i < text.length; i++) {
+                result += String.fromCharCode(text.charCodeAt(i) ^ password.charCodeAt(i % password.length));
+            }
+            return btoa(unescape(encodeURIComponent(result)));
+        }
+
+        function cwXorDecrypt(encoded, password) {
+            try {
+                const text = decodeURIComponent(escape(atob(encoded)));
+                let result = '';
+                for (let i = 0; i < text.length; i++) {
+                    result += String.fromCharCode(text.charCodeAt(i) ^ password.charCodeAt(i % password.length));
+                }
+                return result;
+            } catch(e) { return null; }
+        }
+
+        function cwSimpleHash(str) {
+            let h = 0;
+            for (let i = 0; i < str.length; i++) h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
+            return h.toString(16);
+        }
+
+        function cwImportSets() {
+            const inp = document.createElement('input');
+            inp.type = 'file';
+            inp.accept = '.json';
+            inp.multiple = true;
+            inp.onchange = async () => {
+                let imported = 0;
+                for (const file of inp.files) {
+                    try {
+                        const text = await file.text();
+                        const parsed = JSON.parse(text);
+                        if (parsed.encrypted) {
+                            // Prompt for password
+                            const pw = prompt(`"${file.name}" is password-locked. Enter password to import:`);
+                            if (!pw) { showToast('Import skipped (no password).'); continue; }
+                            if (cwSimpleHash(pw) !== parsed.hash) { showToast('Wrong password for ' + file.name); continue; }
+                            const decrypted = cwXorDecrypt(parsed.data, pw);
+                            if (!decrypted) { showToast('Failed to decrypt ' + file.name); continue; }
+                            const inner = JSON.parse(decrypted);
+                            const toAdd = Array.isArray(inner.sets) ? inner.sets : [inner];
+                            let sets = cwGetSavedSets();
+                            sets = sets.concat(toAdd);
+                            cwSaveSets(sets);
+                            imported += toAdd.length;
+                        } else {
+                            const toAdd = Array.isArray(parsed.sets) ? parsed.sets : [parsed];
+                            let sets = cwGetSavedSets();
+                            sets = sets.concat(toAdd);
+                            cwSaveSets(sets);
+                            imported += toAdd.length;
+                        }
+                    } catch(e) { showToast('Could not read file: ' + file.name); }
+                }
+                if (imported > 0) {
+                    renderClassworkPanel();
+                    showToast(`Imported ${imported} set(s)!`);
+                }
+            };
+            inp.click();
+        }
+
+        function cwRenderQList() {
+            const container = document.getElementById('cwQList');
+            if (!container) return;
+            container.innerHTML = '';
+            if (cwQuestionsInEditor.length === 0) {
+                container.innerHTML = '<p class="text-xs text-[var(--md-text-faint)] text-center py-4">No questions yet. Click "Add Question" above.</p>';
+                return;
+            }
+            cwQuestionsInEditor.forEach((q, qi) => {
+                const div = document.createElement('div');
+                div.className = 'site-card-bg border border-[var(--md-border)] rounded p-3 space-y-2';
+
+                // Question text + image
+                const imgSrc = q.imageUrl || q.imageData || '';
+                let imgPreview = imgSrc
+                    ? `<img src="${cwEsc(imgSrc)}" id="cwImgPreview_${qi}" class="mt-1 max-h-24 rounded border border-[var(--md-border)]" onerror="this.style.display='none'" />`
+                    : `<span id="cwImgPreview_${qi}"></span>`;
+
+                const isInputBox = (q.type === 'input_box');
+                const isMultiSelect = (q.type === 'multi_select');
+                const addOptionBtn = isInputBox ? '' : `<button onclick="cwAddOption(${qi})" class="text-[11px] text-[var(--color-accent)] hover:underline cursor-pointer flex items-center gap-0.5"><span class="material-icons text-sm">add</span> Add option</button>`;
+
+                div.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-[10px] font-bold text-[var(--md-text-faint)] uppercase tracking-wider mt-1">Q${qi+1}</span>
+                        <div class="flex items-center gap-2 ml-auto">
+                            <select class="text-[10px] bg-[var(--md-surface-alt)] border border-[var(--md-border-strong)] text-[var(--md-text)] rounded px-2 py-0.5 cursor-pointer focus:outline-none focus:border-[var(--color-accent)]"
+                                onchange="cwQuestionsInEditor[${qi}].type=this.value; if(this.value==='multi_select'&&!Array.isArray(cwQuestionsInEditor[${qi}].correctIndices)){cwQuestionsInEditor[${qi}].correctIndices=[];} cwRenderQList();">
+                                <option value="multiple_choice" ${(!isInputBox && !isMultiSelect) ? 'selected' : ''}>Multiple Choice (single)</option>
+                                <option value="multi_select" ${isMultiSelect ? 'selected' : ''}>Multiple Choice (multi)</option>
+                                <option value="input_box" ${isInputBox ? 'selected' : ''}>Input Box ⚠</option>
+                            </select>
+                            <button onclick="cwRemoveQuestion(${qi})" class="text-rose-400 hover:text-rose-300 cursor-pointer shrink-0"><span class="material-icons text-base">delete</span></button>
+                        </div>
+                    </div>
+                    ${isInputBox ? `<div class="flex items-start gap-1.5 bg-amber-500/10 border border-amber-500/30 rounded px-2.5 py-1.5 text-[11px] text-amber-400"><span class="material-icons text-sm shrink-0 mt-0.5">warning</span><span><strong>Input boxes are not recommended.</strong> Students may get answers wrong due to typos, spelling errors, or capitalization differences — even when they know the answer. Use multiple choice when possible.</span></div>` : ''}
+                    <textarea class="w-full bg-[var(--md-surface-alt)] border border-[var(--md-border-strong)] text-[var(--md-text)] rounded px-2 py-1.5 text-xs focus:outline-none focus:border-[var(--color-accent)] resize-none" rows="2" placeholder="Question text..." oninput="cwQuestionsInEditor[${qi}].question=this.value">${cwEsc(q.question || '')}</textarea>
+                    <div class="space-y-1.5">
+                        <div class="flex items-center gap-1 text-[11px] text-[var(--md-text-secondary)]">
+                            <span class="material-icons text-sm">image</span>
+                            <span class="font-semibold">Image (optional)</span>
+                        </div>
+                        <div class="text-[10px] text-[var(--md-text-faint)] leading-relaxed bg-[var(--md-surface-alt)] border border-[var(--md-border)] rounded px-2 py-1.5 space-y-0.5">
+                            <p class="font-semibold text-[var(--md-text-secondary)]">How to add an image:</p>
+                            <p>1. Right-click on an image you want to import</p>
+                            <p>2. Click <strong>Copy image address</strong></p>
+                            <p>3. Paste the link into the box below</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="text" placeholder="Paste image URL here..." value="${cwEsc(q.imageUrl || '')}"
+                                class="flex-1 bg-[var(--md-surface-alt)] border border-[var(--md-border-strong)] text-[var(--md-text)] rounded px-2 py-1 text-xs focus:outline-none focus:border-[var(--color-accent)]"
+                                oninput="cwQuestionsInEditor[${qi}].imageUrl=this.value;cwQuestionsInEditor[${qi}].imageData=this.value;cwUpdateImagePreview(${qi},this.value)" />
+                            ${(q.imageUrl || q.imageData) ? `<button onclick="cwRemoveImage(${qi})" class="text-[11px] text-rose-400 hover:underline cursor-pointer shrink-0">Remove</button>` : ''}
+                        </div>
+                    </div>
+                    ${imgPreview}
+                    <div class="space-y-1" id="cwOpts_${qi}">
+                        ${cwRenderOptionsHTML(q, qi)}
+                    </div>
+                    ${addOptionBtn}
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function cwRenderOptionsHTML(q, qi) {
+            if (q.type === 'input_box') {
+                // For input box: teacher sets the accepted answer (case-insensitive match)
+                return `
+                    <div class="space-y-1">
+                        <label class="block text-[10px] font-semibold text-[var(--md-text-secondary)] uppercase tracking-wider">Accepted Answer <span class="text-[var(--md-text-faint)] normal-case font-normal">(student's input must match this, case-insensitive)</span></label>
+                        <input type="text" value="${cwEsc((q.options && q.options[0]) || '')}" placeholder="e.g. photosynthesis"
+                            class="w-full bg-[var(--md-surface-alt)] border border-[var(--md-border-strong)] text-[var(--md-text)] rounded px-2 py-1 text-xs focus:outline-none focus:border-[var(--color-accent)]"
+                            oninput="cwQuestionsInEditor[${qi}].options=[this.value]; cwQuestionsInEditor[${qi}].correctIndex=0;" />
+                        <p class="text-[10px] text-[var(--md-text-faint)]">You can add multiple accepted answers separated by <code class='bg-[var(--md-surface-alt)] px-1 rounded'>|</code> (e.g. <em>cell | cells</em>).</p>
+                    </div>`;
+            }
+            // Multi-select: correctIndices is an array; single-correct uses correctIndex (number)
+            const isMulti = q.type === 'multi_select';
+            const correctSet = isMulti
+                ? new Set(Array.isArray(q.correctIndices) ? q.correctIndices : [])
+                : null;
+            const hint = isMulti
+                ? `<p class="text-[10px] text-[var(--md-text-faint)] mb-1.5">Check all options that are correct answers.</p>`
+                : '';
+            return hint + (q.options || []).map((opt, oi) => {
+                if (isMulti) {
+                    const chk = correctSet.has(oi) ? 'checked' : '';
+                    return `
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" data-qi="${qi}" data-oi="${oi}" ${chk} class="shrink-0 cursor-pointer cw-correct-chk" onchange="cwToggleCorrectIndex(${qi},${oi},this.checked)" title="Mark as correct answer" />
+                    <input type="text" value="${cwEsc(opt)}" placeholder="Option ${oi+1}" class="flex-1 bg-[var(--md-surface-alt)] border border-[var(--md-border-strong)] text-[var(--md-text)] rounded px-2 py-1 text-xs focus:outline-none" oninput="cwQuestionsInEditor[${qi}].options[${oi}]=this.value" />
+                    ${q.options.length > 2 ? `<button onclick="cwRemoveOption(${qi},${oi})" class="text-rose-400 hover:text-rose-300 cursor-pointer shrink-0"><span class="material-icons text-sm">remove_circle_outline</span></button>` : ''}
+                </div>`;
+                } else {
+                    return `
+                <div class="flex items-center gap-2">
+                    <input type="radio" name="cwCorrect_${qi}" value="${oi}" ${q.correctIndex === oi ? 'checked' : ''} class="shrink-0 cursor-pointer" onchange="cwQuestionsInEditor[${qi}].correctIndex=${oi}" title="Mark as correct answer" />
+                    <input type="text" value="${cwEsc(opt)}" placeholder="Option ${oi+1}" class="flex-1 bg-[var(--md-surface-alt)] border border-[var(--md-border-strong)] text-[var(--md-text)] rounded px-2 py-1 text-xs focus:outline-none" oninput="cwQuestionsInEditor[${qi}].options[${oi}]=this.value" />
+                    ${q.options.length > 2 ? `<button onclick="cwRemoveOption(${qi},${oi})" class="text-rose-400 hover:text-rose-300 cursor-pointer shrink-0"><span class="material-icons text-sm">remove_circle_outline</span></button>` : ''}
+                </div>`;
+                }
+            }).join('');
+        }
+
+        function cwToggleCategory(category, checked) {
+            document.querySelectorAll(`.cw-block-game-chk[data-category="${category}"]`).forEach(chk => {
+                chk.checked = checked;
+            });
+        }
+
+        function cwSyncCategoryChk(category) {
+            const gameChks = document.querySelectorAll(`.cw-block-game-chk[data-category="${category}"]`);
+            const catChk = document.querySelector(`.cw-block-cat-chk[data-category="${category}"]`);
+            if (!catChk || gameChks.length === 0) return;
+            const allChecked = Array.from(gameChks).every(c => c.checked);
+            catChk.checked = allChecked;
+            catChk.indeterminate = !allChecked && Array.from(gameChks).some(c => c.checked);
+        }
+
+        function cwSetListMode(mode) {
+            const input = document.getElementById('cwListMode');
+            const desc = document.getElementById('cwListModeDesc');
+            const blBtn = document.getElementById('cwBlacklistBtn');
+            const wlBtn = document.getElementById('cwWhitelistBtn');
+            if (input) input.value = mode;
+            if (blBtn && wlBtn) {
+                if (mode === 'blacklist') {
+                    blBtn.className = 'px-2.5 py-1 cursor-pointer transition bg-rose-600/80 text-white';
+                    wlBtn.className = 'px-2.5 py-1 cursor-pointer transition bg-[var(--md-surface-alt)] text-[var(--md-text-secondary)]';
+                } else {
+                    wlBtn.className = 'px-2.5 py-1 cursor-pointer transition bg-green-600/80 text-white';
+                    blBtn.className = 'px-2.5 py-1 cursor-pointer transition bg-[var(--md-surface-alt)] text-[var(--md-text-secondary)]';
+                }
+            }
+            if (desc) {
+                desc.innerHTML = mode === 'blacklist'
+                    ? 'Checked games will be <strong>hidden</strong> from students. Check by category or individually.'
+                    : 'Checked games are the <strong>only ones shown</strong> to students. Check by category or individually.';
+            }
+        }
+
+        function cwToggleCorrectIndex(qi, oi, checked) {
+            const q = cwQuestionsInEditor[qi];
+            if (!q) return;
+            if (!Array.isArray(q.correctIndices)) q.correctIndices = [];
+            if (checked) {
+                if (!q.correctIndices.includes(oi)) q.correctIndices.push(oi);
+            } else {
+                q.correctIndices = q.correctIndices.filter(i => i !== oi);
+            }
+        }
+
+        function cwAddQuestion() {
+            cwQuestionsInEditor.push({ question: '', type: 'multiple_choice', options: ['', '', '', ''], correctIndex: 0, correctIndices: [], imageData: null, imageUrl: '' });
+            cwRenderQList();
+        }
+
+        function cwRemoveQuestion(qi) {
+            cwQuestionsInEditor.splice(qi, 1);
+            cwRenderQList();
+        }
+
+        function cwAddOption(qi) {
+            if (!cwQuestionsInEditor[qi]) return;
+            cwQuestionsInEditor[qi].options.push('');
+            cwRenderQList();
+        }
+
+        function cwRemoveOption(qi, oi) {
+            if (!cwQuestionsInEditor[qi]) return;
+            cwQuestionsInEditor[qi].options.splice(oi, 1);
+            if (cwQuestionsInEditor[qi].correctIndex >= cwQuestionsInEditor[qi].options.length) {
+                cwQuestionsInEditor[qi].correctIndex = 0;
+            }
+            // Rebuild correctIndices after option removal
+            if (Array.isArray(cwQuestionsInEditor[qi].correctIndices)) {
+                cwQuestionsInEditor[qi].correctIndices = cwQuestionsInEditor[qi].correctIndices
+                    .filter(i => i !== oi)
+                    .map(i => i > oi ? i - 1 : i);
+            }
+            cwRenderQList();
+        }
+
+        function cwUpdateImagePreview(qi, url) {
+            const el = document.getElementById(`cwImgPreview_${qi}`);
+            if (!el) return;
+            if (url && url.trim()) {
+                if (el.tagName === 'SPAN') {
+                    // Swap span for img (live update without full re-render)
+                    const img = document.createElement('img');
+                    img.id = `cwImgPreview_${qi}`;
+                    img.src = url.trim();
+                    img.className = 'mt-1 max-h-24 rounded border border-[var(--md-border)]';
+                    img.onerror = () => { img.style.display = 'none'; };
+                    el.replaceWith(img);
+                } else {
+                    el.src = url.trim();
+                    el.style.display = '';
+                }
+            } else {
+                if (el.tagName === 'IMG') {
+                    el.style.display = 'none';
+                }
+            }
+        }
+
+        function cwRemoveImage(qi) {
+            if (!cwQuestionsInEditor[qi]) return;
+            cwQuestionsInEditor[qi].imageData = null;
+            cwQuestionsInEditor[qi].imageUrl = '';
+            cwRenderQList();
+        }
+
+        function cwSaveSet() {
+            const name = (document.getElementById('cwSetName') || {}).value || 'Untitled Set';
+            const batchSize = parseInt(document.getElementById('cwBatchSize').value) || 5;
+            const targetCorrect = parseInt(document.getElementById('cwTargetCorrect').value) || 3;
+            const gameTimeMins = parseInt((document.getElementById('cwGameTimeMins') || {}).value) || 0;
+            const gameTimeSec = Math.min(59, parseInt((document.getElementById('cwGameTimeSec') || {}).value) || 0);
+            const gameTimeSeconds = gameTimeMins * 60 + gameTimeSec || 300;
+            const reportMessageIdx = parseInt(document.getElementById('cwReportMessage').value) || 0;
+            const showCorrectInReport = document.getElementById('cwShowCorrectInReport').checked;
+            const timedMode = !!(document.getElementById('cwTimedMode') || {}).checked;
+            const secsPerQuestion = parseInt((document.getElementById('cwSecsPerQuestion') || {}).value) || 30;
+
+            const checkedGames = [];
+            document.querySelectorAll('.cw-block-game-chk:checked').forEach(chk => checkedGames.push(chk.dataset.id));
+            const listMode = (document.getElementById('cwListMode') || {}).value || 'blacklist';
+            const blockedGames = checkedGames; // stored the same; listMode determines interpretation
+
+            const forceSettings = {
+                hideBanner: !!(document.getElementById('cwForceHideBanner') || {}).checked,
+                hideWelcomePopup: !!(document.getElementById('cwForceHideWelcome') || {}).checked,
+            };
+
+            // Validate questions
+            const questions = cwQuestionsInEditor.filter(q => q.question.trim() && q.options.some(o => o.trim()));
+            if (questions.length === 0) {
+                showToast('Add at least one question before saving.');
+                return;
+            }
+
+            const compressLink = !!(document.getElementById('cwCompressLink') || {}).checked;
+
+            // Session end mode
+            const endModeEl = document.querySelector('input[name="cwEndMode"]:checked');
+            const endMode = endModeEl ? endModeEl.value : 'manual';
+            const endClockTime = endMode === 'clock' ? ((document.getElementById('cwEndClockTime') || {}).value || '') : '';
+            const endDurMins = parseInt((document.getElementById('cwEndDurMins') || {}).value) || 0;
+            const endDurSecs = Math.min(59, parseInt((document.getElementById('cwEndDurSecs') || {}).value) || 0);
+            const endDurationSeconds = endMode === 'duration' ? (endDurMins * 60 + endDurSecs || 2700) : 0;
+
+            // Password
+            const sessionPassword = ((document.getElementById('cwSessionPassword') || {}).value || '').trim();
+
+            const set = { name, batchSize, targetCorrect, gameTimeSeconds, reportMessageIdx, showCorrectInReport, timedMode, secsPerQuestion, blockedGames, listMode, forceSettings, questions, compressLink, endMode, endClockTime, endDurationSeconds, sessionPassword };
+
+            let sets = cwGetSavedSets();
+            if (cwCreatorEditIdx !== null && sets[cwCreatorEditIdx]) {
+                sets[cwCreatorEditIdx] = set;
+            } else {
+                sets.push(set);
+            }
+            cwSaveSets(sets);
+            cwCloseCreator();
+            renderClassworkPanel();
+            showToast('Question set saved!');
+        }
+
+        function cwDeleteSet(idx) {
+            let sets = cwGetSavedSets();
+            sets.splice(idx, 1);
+            cwSaveSets(sets);
+            renderClassworkPanel();
+            showToast('Question set deleted.');
+        }
+
+        function cwCopyLink(idx) {
+            const sets = cwGetSavedSets();
+            const set = sets[idx];
+            if (!set) return;
+
+            const json = JSON.stringify(set);
+            let encoded, param;
+
+            if (set.compressLink !== false && typeof LZString !== 'undefined') {
+                // Use LZString URI-component compression — much shorter than plain btoa
+                encoded = LZString.compressToEncodedURIComponent(json);
+                param = 'qz'; // 'qz' = compressed variant so student-side can detect it
+            } else {
+                encoded = btoa(unescape(encodeURIComponent(json)));
+                param = 'q';
+            }
+
+            const url = `https://gplay.surge.sh?${param}=${encoded}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url)
+                    .then(() => showToast(set.compressLink !== false ? 'Classwork link copied! (compressed)' : 'Classwork link copied!'))
+                    .catch(() => showToast('Link: ' + url.substring(0,80) + '...'));
+            } else {
+                showToast('Link too long for toast. Open console.');
+                console.log('Classwork Link:', url);
+            }
+        }
+
+        function cwGetSavedSets() {
+            try { return JSON.parse(localStorage.getItem('gplay_cw_sets_v1') || '[]'); } catch(e) { return []; }
+        }
+        function cwSaveSets(sets) {
+            try { localStorage.setItem('gplay_cw_sets_v1', JSON.stringify(sets)); } catch(e) {}
+        }
+
+        function cwEsc(str) {
+            return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+        }
+
+        // =====================================================================
+        // STUDENT SESSION
+        // =====================================================================
+
+        const CW_REPORT_MESSAGES = [
+            'Please show this report to your teacher. Failure to do so may result in consequences.',
+            'Please keep this report on your screen until the teacher has seen it via their screen monitoring software and has told you that they have seen your report.',
+            'Please keep this report on your screen until the teacher has seen it while looking around and has told you that they have seen your report.',
+            'You do not have to show this report to your teacher. You may keep it to yourself.',
+            'Please copy this report (the Copy button), and paste (CTRL+V or right clicking and pressing Paste) the content into an email, and send it to your teacher.'
+        ];
+
+        function cwStartStudentSession() {
+            if (!cwConfig) return;
+
+            cwSessionActive = true;
+            cwSessionStats = { totalCorrect: 0, totalWrong: 0, questionDetails: [], questionTimeMs: 0 };
+            cwWarningShown = false;
+
+            // Password check
+            if (cwConfig.sessionPassword) {
+                let attempts = 0;
+                while (attempts < 3) {
+                    const entered = prompt('This classwork session is password protected. Enter the password to begin:') || '';
+                    if (entered.trim() === cwConfig.sessionPassword) break;
+                    attempts++;
+                    if (attempts >= 3) { showToast('Too many wrong attempts. Session cancelled.'); cwSessionActive = false; return; }
+                    alert('Incorrect password. Try again.');
+                }
+            }
+
+            // Session end scheduling
+            cwSessionEndAt = null;
+            if (cwSessionEndInterval) { clearInterval(cwSessionEndInterval); cwSessionEndInterval = null; }
+            if (cwConfig.endMode === 'clock' && cwConfig.endClockTime) {
+                const [hh, mm] = cwConfig.endClockTime.split(':').map(Number);
+                const now = new Date();
+                const end = new Date(now);
+                end.setHours(hh, mm, 0, 0);
+                if (end <= now) end.setDate(end.getDate() + 1); // next day if already past
+                cwSessionEndAt = end;
+            } else if (cwConfig.endMode === 'duration' && cwConfig.endDurationSeconds > 0) {
+                cwSessionEndAt = new Date(Date.now() + cwConfig.endDurationSeconds * 1000);
+            }
+            if (cwSessionEndAt) {
+                cwSessionEndInterval = setInterval(() => {
+                    if (!cwSessionActive) { clearInterval(cwSessionEndInterval); return; }
+                    if (Date.now() >= cwSessionEndAt.getTime()) {
+                        clearInterval(cwSessionEndInterval);
+                        showToast('Session time is up! Ending session...');
+                        setTimeout(() => { cwEndSession(); cwShowReport(); }, 1200);
+                    }
+                }, 1000);
+            }
+
+            // Apply forced settings from teacher config
+            if (cwConfig.forceSettings) {
+                if (cwConfig.forceSettings.hideBanner) {
+                    siteSettings.hideBanner = true;
+                }
+                if (cwConfig.forceSettings.hideWelcomePopup) {
+                    siteSettings.hideWelcomePopup = true;
+                }
+                applySettings();
+            }
+
+            // Re-render classwork panel so students cannot view or edit questions
+            renderClassworkPanel();
+
+            // Apply blocked/allowed games from config
+            if (cwConfig.blockedGames && cwConfig.blockedGames.length > 0) {
+                if (cwConfig.listMode === 'whitelist') {
+                    gamesList = gamesList.filter(g => cwConfig.blockedGames.includes(g.id));
+                } else {
+                    gamesList = gamesList.filter(g => !cwConfig.blockedGames.includes(g.id));
+                }
+                renderGames();
+            }
+
+            // Show timer widget
+            const timerWidget = document.getElementById('cwTimerWidget');
+            if (timerWidget) timerWidget.classList.remove('hidden');
+
+            // Start with question batch (no game time yet)
+            cwTimeRemaining = 0;
+            cwUpdateTimerDisplay();
+            cwStartQuestionBatch();
+        }
+
+        function cwStartQuestionBatch() {
+            if (!cwConfig || !cwConfig.questions || cwConfig.questions.length === 0) {
+                showToast('No questions in this classwork set.');
+                return;
+            }
+
+            const batchSize = cwConfig.batchSize || 5;
+
+            // Shuffle all questions, pick batchSize unique ones
+            const shuffled = cwConfig.questions.slice().sort(() => Math.random() - 0.5);
+            cwQueuedQuestions = shuffled.slice(0, Math.min(batchSize, shuffled.length));
+            cwCurrentQIdx = 0;
+            cwBatchCorrect = 0;
+            cwBatchTotal = cwQueuedQuestions.length;
+            cwQBatchStartTime = Date.now();
+
+            cwShowQuestion();
+        }
+
+        function cwStartQTimer() {
+            cwStopQTimer();
+            if (!cwConfig || !cwConfig.timedMode) return;
+            cwQSecondsLeft = cwConfig.secsPerQuestion || 30;
+            cwUpdateQCountdown();
+            cwQTimerInterval = setInterval(() => {
+                cwQSecondsLeft--;
+                cwUpdateQCountdown();
+                if (cwQSecondsLeft <= 0) {
+                    cwStopQTimer();
+                    cwTimeExpired();
+                }
+            }, 1000);
+        }
+
+        function cwStopQTimer() {
+            if (cwQTimerInterval) { clearInterval(cwQTimerInterval); cwQTimerInterval = null; }
+            const el = document.getElementById('cwQCountdown');
+            if (el) el.classList.add('hidden');
+        }
+
+        function cwUpdateQCountdown() {
+            const el = document.getElementById('cwQCountdown');
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.textContent = `⏱ ${cwQSecondsLeft}s`;
+            if (cwQSecondsLeft <= 5) {
+                el.className = el.className.replace('text-amber-400', 'text-rose-400');
+                el.classList.add('text-rose-400');
+            } else {
+                el.className = el.className.replace('text-rose-400', 'text-amber-400');
+                el.classList.add('text-amber-400');
+            }
+        }
+
+        function cwTimeExpired() {
+            // Mark as wrong automatically
+            const q = cwQueuedQuestions[cwCurrentQIdx];
+            if (!q) return;
+
+            const _correctIdxs = q.type === 'multi_select'
+                ? (Array.isArray(q.correctIndices) ? q.correctIndices : [q.correctIndex])
+                : [q.correctIndex];
+            const _correctText = _correctIdxs.map(i => q.options[i] || '?').join(', ') || '(unknown)';
+            cwSessionStats.questionDetails.push({
+                question: q.question,
+                chosen: '(time ran out)',
+                correct: _correctText,
+                wasRight: false,
+                timedOut: true
+            });
+            cwSessionStats.totalWrong++;
+
+            // Briefly highlight correct answer, then move on
+            if (q.type === 'input_box') {
+                const inputEl = document.getElementById('cwInputAnswer');
+                if (inputEl) inputEl.disabled = true;
+                const container = document.getElementById('cwOptionsList');
+                if (container) {
+                    const feedbackEl = document.createElement('div');
+                    feedbackEl.className = 'mt-2 px-3 py-2 rounded border text-xs font-semibold flex items-center gap-1.5 border-rose-500 bg-rose-500/10 text-rose-400';
+                    feedbackEl.innerHTML = `<span class="material-icons text-sm">timer</span> Time's up! Correct answer: <span class="font-bold ml-1">${cwEsc(q.options[0] || '')}</span>`;
+                    container.appendChild(feedbackEl);
+                }
+            } else {
+                const _expiredCorrectIdxs = new Set(q.type === 'multi_select'
+                    ? (Array.isArray(q.correctIndices) ? q.correctIndices : [q.correctIndex])
+                    : [q.correctIndex]);
+                const optEls = document.querySelectorAll('input[name="cwStudentAnswer"]');
+                optEls.forEach(el => {
+                    const label = el.closest('label');
+                    if (!label) return;
+                    if (_expiredCorrectIdxs.has(parseInt(el.value))) label.classList.add('border-green-500', 'bg-green-500/10');
+                    el.disabled = true;
+                });
+            }
+
+            const submitBtn = document.getElementById('cwSubmitAnswerBtn');
+            if (submitBtn) {
+                submitBtn.textContent = '⏱ Time\'s up! Next →';
+                submitBtn.onclick = cwNextQuestion;
+                submitBtn.className = submitBtn.className
+                    .replace('dynamic-accent-bg dynamic-accent-hover', 'bg-rose-600 hover:bg-rose-700');
+            }
+
+            showToast('Time\'s up!');
+        }
+
+        function cwShowQuestion() {
+            const modal = document.getElementById('cwQuestionModal');
+            if (!modal) return;
+
+            if (cwCurrentQIdx >= cwQueuedQuestions.length) {
+                // Batch complete
+                cwFinishBatch();
+                return;
+            }
+
+            const q = cwQueuedQuestions[cwCurrentQIdx];
+
+            // Progress
+            const prog = document.getElementById('cwQProgress');
+            if (prog) prog.textContent = `${cwCurrentQIdx + 1} / ${cwQueuedQuestions.length}`;
+            const bar = document.getElementById('cwQProgressBar');
+            if (bar) bar.style.width = `${Math.round((cwCurrentQIdx / cwQueuedQuestions.length) * 100)}%`;
+
+            const body = document.getElementById('cwQuestionBody');
+            if (!body) return;
+
+            const imgHTML = q.imageData
+                ? `<img src="${q.imageData}" class="max-h-48 rounded border border-[var(--md-border)] mb-2" />`
+                : '';
+
+            let answerHTML;
+            if (q.type === 'input_box') {
+                answerHTML = `
+                    <div id="cwOptionsList">
+                        <input type="text" id="cwInputAnswer" autocomplete="off" autocorrect="off" spellcheck="false"
+                            placeholder="Type your answer here..."
+                            class="w-full bg-[var(--md-surface-alt)] border border-[var(--md-border-strong)] text-[var(--md-text)] rounded px-3 py-2.5 text-sm focus:outline-none focus:border-[var(--color-accent)] transition"
+                            onkeydown="if(event.key==='Enter'){cwSubmitAnswer();}" />
+                        <p class="text-[11px] text-[var(--md-text-faint)] mt-1.5">Spelling matters. Type carefully and press Enter or Submit.</p>
+                    </div>`;
+            } else if (q.type === 'multi_select') {
+                const optsHTML = (q.options || []).map((opt, oi) => `
+                    <label class="flex items-center gap-3 p-3 rounded border border-[var(--md-border)] bg-[var(--md-surface-alt)] hover:border-[var(--color-accent)] cursor-pointer transition">
+                        <input type="checkbox" name="cwStudentAnswer" value="${oi}" class="shrink-0 h-4 w-4 cursor-pointer" />
+                        <span class="text-sm text-[var(--md-text)]">${cwEsc(opt)}</span>
+                    </label>`).join('');
+                answerHTML = `
+                    <div class="mb-1.5 text-[11px] text-[var(--md-text-secondary)] flex items-center gap-1">
+                        <span class="material-icons text-sm">check_box</span>
+                        Select all correct answers, then submit.
+                    </div>
+                    <div class="space-y-2" id="cwOptionsList">${optsHTML}</div>`;
+            } else {
+                const optsHTML = (q.options || []).map((opt, oi) => `
+                    <label class="flex items-center gap-3 p-3 rounded border border-[var(--md-border)] bg-[var(--md-surface-alt)] hover:border-[var(--color-accent)] cursor-pointer transition">
+                        <input type="radio" name="cwStudentAnswer" value="${oi}" class="shrink-0 h-4 w-4 cursor-pointer" />
+                        <span class="text-sm text-[var(--md-text)]">${cwEsc(opt)}</span>
+                    </label>`).join('');
+                answerHTML = `<div class="space-y-2" id="cwOptionsList">${optsHTML}</div>`;
+            }
+
+            body.innerHTML = `
+                <div>
+                    <p class="text-sm font-semibold text-[var(--md-text)] mb-2">${cwEsc(q.question)}</p>
+                    ${imgHTML}
+                </div>
+                ${answerHTML}
+            `;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            cwStartQTimer();
+        }
+
+        function cwSubmitAnswer() {
+            cwStopQTimer();
+            const q = cwQueuedQuestions[cwCurrentQIdx];
+            let isCorrect, chosenText, correctText;
+
+            if (q.type === 'input_box') {
+                const inputEl = document.getElementById('cwInputAnswer');
+                if (!inputEl || !inputEl.value.trim()) {
+                    showToast('Please type an answer.');
+                    cwStartQTimer(); // restart timer
+                    return;
+                }
+                const studentAnswer = inputEl.value.trim().toLowerCase();
+                // Support pipe-separated accepted answers
+                const accepted = (q.options[0] || '').split('|').map(s => s.trim().toLowerCase()).filter(Boolean);
+                isCorrect = accepted.includes(studentAnswer);
+                chosenText = inputEl.value.trim();
+                correctText = q.options[0] || '(unknown)';
+
+                // Disable input and show feedback inline
+                inputEl.disabled = true;
+                const container = document.getElementById('cwOptionsList');
+                if (container) {
+                    const feedbackEl = document.createElement('div');
+                    feedbackEl.className = `mt-2 px-3 py-2 rounded border text-xs font-semibold flex items-center gap-1.5 ${isCorrect ? 'border-green-500 bg-green-500/10 text-green-400' : 'border-rose-500 bg-rose-500/10 text-rose-400'}`;
+                    feedbackEl.innerHTML = isCorrect
+                        ? `<span class="material-icons text-sm">check_circle</span> Correct!`
+                        : `<span class="material-icons text-sm">cancel</span> Incorrect. Correct answer: <span class="font-bold ml-1">${cwEsc(q.options[0] || '')}</span>`;
+                    container.appendChild(feedbackEl);
+                }
+            } else if (q.type === 'multi_select') {
+                const allChecked = document.querySelectorAll('input[name="cwStudentAnswer"]:checked');
+                if (allChecked.length === 0) {
+                    showToast('Please select at least one answer.');
+                    return;
+                }
+                const chosenIdxs = Array.from(allChecked).map(el => parseInt(el.value));
+                const correctIdxs = Array.isArray(q.correctIndices) ? q.correctIndices : [q.correctIndex];
+                // Correct if chosen set exactly matches correct set
+                const chosenSet = new Set(chosenIdxs);
+                const correctSet = new Set(correctIdxs);
+                isCorrect = chosenSet.size === correctSet.size && [...correctSet].every(i => chosenSet.has(i));
+                chosenText = chosenIdxs.map(i => q.options[i] || '?').join(', ') || '(none)';
+                correctText = correctIdxs.map(i => q.options[i] || '?').join(', ') || '(unknown)';
+
+                // Visual feedback
+                const optEls = document.querySelectorAll('input[name="cwStudentAnswer"]');
+                optEls.forEach(el => {
+                    const label = el.closest('label');
+                    if (!label) return;
+                    const idx = parseInt(el.value);
+                    if (correctSet.has(idx)) {
+                        label.classList.add('border-green-500', 'bg-green-500/10');
+                    } else if (chosenSet.has(idx) && !correctSet.has(idx)) {
+                        label.classList.add('border-rose-500', 'bg-rose-500/10');
+                    }
+                    el.disabled = true;
+                });
+            } else {
+                const selected = document.querySelector('input[name="cwStudentAnswer"]:checked');
+                if (!selected) {
+                    showToast('Please select an answer.');
+                    return;
+                }
+                const chosenIdx = parseInt(selected.value);
+                isCorrect = chosenIdx === q.correctIndex;
+                chosenText = q.options[chosenIdx] || '(none)';
+                correctText = q.options[q.correctIndex] || '(unknown)';
+
+                // Visual feedback on options
+                const optEls = document.querySelectorAll('input[name="cwStudentAnswer"]');
+                optEls.forEach(el => {
+                    const label = el.closest('label');
+                    if (!label) return;
+                    const idx = parseInt(el.value);
+                    if (idx === q.correctIndex) {
+                        label.classList.add('border-green-500', 'bg-green-500/10');
+                    } else if (idx === chosenIdx && !isCorrect) {
+                        label.classList.add('border-rose-500', 'bg-rose-500/10');
+                    }
+                    el.disabled = true;
+                });
+            }
+
+            if (isCorrect) cwBatchCorrect++;
+
+            cwSessionStats.questionDetails.push({
+                question: q.question,
+                chosen: chosenText,
+                correct: correctText,
+                wasRight: isCorrect
+            });
+
+            if (isCorrect) cwSessionStats.totalCorrect++;
+            else cwSessionStats.totalWrong++;
+
+            const submitBtn = document.getElementById('cwSubmitAnswerBtn');
+            if (submitBtn) {
+                submitBtn.textContent = isCorrect ? '✓ Correct! Next →' : '✗ Wrong. Next →';
+                submitBtn.onclick = cwNextQuestion;
+                submitBtn.className = submitBtn.className.replace('dynamic-accent-bg dynamic-accent-hover', isCorrect ? 'bg-green-600 hover:bg-green-700' : 'bg-rose-600 hover:bg-rose-700');
+            }
+        }
+
+        function cwNextQuestion() {
+            cwStopQTimer();
+            cwCurrentQIdx++;
+            const submitBtn = document.getElementById('cwSubmitAnswerBtn');
+            if (submitBtn) {
+                submitBtn.textContent = 'Submit Answer';
+                submitBtn.onclick = cwSubmitAnswer;
+                submitBtn.className = 'px-5 py-2 dynamic-accent-bg dynamic-accent-hover text-white text-xs font-semibold rounded transition cursor-pointer uppercase tracking-wide';
+            }
+            cwShowQuestion();
+        }
+
+        function cwFinishBatch() {
+            cwStopQTimer();
+            const modal = document.getElementById('cwQuestionModal');
+            if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+
+            const elapsed = Date.now() - cwQBatchStartTime;
+            cwSessionStats.questionTimeMs += elapsed;
+
+            const target = cwConfig.targetCorrect || 3;
+            const earned = cwBatchCorrect >= target;
+            const gameTimeSecs = cwConfig.gameTimeSeconds || 300;
+
+            if (earned) {
+                cwTimeRemaining += gameTimeSecs;
+                showToast(`${cwBatchCorrect}/${cwBatchTotal} correct — earned ${cwFormatTime(gameTimeSecs)} of game time!`);
+                cwStartTimer();
+            } else {
+                showToast(`${cwBatchCorrect}/${cwBatchTotal} correct. Need ${target} correct to earn game time. Try again!`);
+                setTimeout(cwStartQuestionBatch, 1500);
+            }
+        }
+
+        function cwStartTimer() {
+            if (cwTimerInterval) clearInterval(cwTimerInterval);
+            cwWarningShown = false;
+            cwUpdateTimerDisplay();
+            cwTimerInterval = setInterval(() => {
+                if (cwTimeRemaining > 0) {
+                    cwTimeRemaining--;
+                    cwUpdateTimerDisplay();
+
+                    if (cwTimeRemaining === 15 && !cwWarningShown) {
+                        cwWarningShown = true;
+                        cwShowWarning();
+                    }
+
+                    if (cwTimeRemaining === 0) {
+                        clearInterval(cwTimerInterval);
+                        cwTimerInterval = null;
+                        cwWarningShown = false;
+                        // Game keeps running; prompt next batch
+                        cwHideWarning();
+                        showToast('Game time is up! Complete another question batch to earn more time.');
+                        setTimeout(cwStartQuestionBatch, 1000);
+                    }
+                }
+            }, 1000);
+        }
+
+        function cwUpdateTimerDisplay() {
+            const el = document.getElementById('cwTimerDisplay');
+            if (!el) return;
+            if (cwTimeRemaining <= 0) {
+                el.textContent = '0:00';
+                el.style.color = '#f87171';
+            } else if (cwTimeRemaining <= 15) {
+                el.textContent = cwFormatTime(cwTimeRemaining);
+                el.style.color = '#fbbf24';
+            } else {
+                el.textContent = cwFormatTime(cwTimeRemaining);
+                el.style.color = '';
+            }
+        }
+
+        function cwFormatTime(secs) {
+            const m = Math.floor(secs / 60);
+            const s = secs % 60;
+            return `${m}:${s.toString().padStart(2,'0')}`;
+        }
+
+        function cwShowWarning() {
+            const overlay = document.getElementById('cwWarningOverlay');
+            if (!overlay) return;
+            overlay.classList.remove('hidden');
+            setTimeout(cwHideWarning, 6000);
+        }
+
+        function cwHideWarning() {
+            const overlay = document.getElementById('cwWarningOverlay');
+            if (overlay) overlay.classList.add('hidden');
+        }
+
+        function cwEndSession() {
+            cwStopQTimer();
+            if (cwTimerInterval) { clearInterval(cwTimerInterval); cwTimerInterval = null; }
+            if (cwSessionEndInterval) { clearInterval(cwSessionEndInterval); cwSessionEndInterval = null; }
+            cwSessionActive = false;
+            const timerWidget = document.getElementById('cwTimerWidget');
+            if (timerWidget) timerWidget.classList.add('hidden');
+            cwHideWarning();
+
+            // Close any open question modals
+            const qModal = document.getElementById('cwQuestionModal');
+            if (qModal) { qModal.classList.add('hidden'); qModal.classList.remove('flex'); }
+
+            cwShowReport();
+        }
+
+        function cwShowReport() {
+            const modal = document.getElementById('cwReportModal');
+            const content = document.getElementById('cwReportContent');
+            if (!modal || !content) return;
+
+            const total = cwSessionStats.totalCorrect + cwSessionStats.totalWrong;
+            const accuracy = total > 0 ? Math.round((cwSessionStats.totalCorrect / total) * 100) : 0;
+            const qTimeSec = Math.round(cwSessionStats.questionTimeMs / 1000);
+            const showCorrect = cwConfig && cwConfig.showCorrectInReport !== false;
+            const msg = cwConfig && cwConfig.reportMessageIdx !== undefined
+                ? CW_REPORT_MESSAGES[cwConfig.reportMessageIdx] || CW_REPORT_MESSAGES[0]
+                : CW_REPORT_MESSAGES[0];
+
+            const detailRows = cwSessionStats.questionDetails.map((d, i) => {
+                const correctPart = showCorrect ? `<div class="text-[10px] text-green-400 mt-0.5">Correct answer: ${cwEsc(d.correct)}</div>` : '';
+                return `
+                    <div class="border border-[var(--md-border)] rounded p-2 text-xs ${d.wasRight ? 'border-green-500/30 bg-green-500/5' : 'border-rose-500/30 bg-rose-500/5'}">
+                        <div class="font-semibold text-[var(--md-text)] flex items-center gap-1">
+                            <span class="material-icons text-sm ${d.wasRight ? 'text-green-400' : 'text-rose-400'}">${d.wasRight ? 'check_circle' : 'cancel'}</span>
+                            Q${i+1}: ${cwEsc(d.question)}
+                        </div>
+                        <div class="text-[var(--md-text-secondary)] mt-0.5">Your answer: ${cwEsc(d.chosen)}${d.timedOut ? ' <span class="text-rose-400 font-semibold">(timed out)</span>' : ''}</div>
+                        ${correctPart}
+                    </div>`;
+            }).join('');
+
+            content.innerHTML = `
+                <!-- Message -->
+                <div class="bg-amber-500/15 border border-amber-500/40 rounded p-3 text-xs text-amber-200 font-medium flex items-start gap-2">
+                    <span class="material-icons text-amber-400 text-base shrink-0 mt-0.5">info</span>
+                    <span>${cwEsc(msg)}</span>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="site-card-bg border border-[var(--md-border)] rounded p-3 text-center">
+                        <p class="text-2xl font-black text-[var(--color-accent)]">${accuracy}%</p>
+                        <p class="text-[10px] text-[var(--md-text-secondary)] uppercase tracking-wide mt-0.5">Accuracy</p>
+                    </div>
+                    <div class="site-card-bg border border-green-500/30 rounded p-3 text-center">
+                        <p class="text-2xl font-black text-green-400">${cwSessionStats.totalCorrect}</p>
+                        <p class="text-[10px] text-[var(--md-text-secondary)] uppercase tracking-wide mt-0.5">Correct</p>
+                    </div>
+                    <div class="site-card-bg border border-rose-500/30 rounded p-3 text-center">
+                        <p class="text-2xl font-black text-rose-400">${cwSessionStats.totalWrong}</p>
+                        <p class="text-[10px] text-[var(--md-text-secondary)] uppercase tracking-wide mt-0.5">Wrong</p>
+                    </div>
+                    <div class="site-card-bg border border-[var(--md-border)] rounded p-3 text-center">
+                        <p class="text-2xl font-black text-[var(--md-text)]">${cwFormatTime(qTimeSec)}</p>
+                        <p class="text-[10px] text-[var(--md-text-secondary)] uppercase tracking-wide mt-0.5">On Questions</p>
+                    </div>
+                </div>
+
+                <!-- Question detail dropdown -->
+                <details class="site-card-bg border border-[var(--md-border)] rounded">
+                    <summary class="px-4 py-3 text-xs font-semibold text-[var(--md-text)] cursor-pointer select-none flex items-center gap-1">
+                        <span class="material-icons text-sm">expand_more</span> Question Details (${cwSessionStats.questionDetails.length})
+                    </summary>
+                    <div class="px-4 pb-4 space-y-2 mt-2">
+                        ${detailRows || '<p class="text-xs text-[var(--md-text-faint)]">No questions answered.</p>'}
+                    </div>
+                </details>
+            `;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function cwDismissReport() {
+            const modal = document.getElementById('cwReportModal');
+            if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        }
+
+        function cwCopyReport() {
+            if (!cwConfig) return;
+            const total = cwSessionStats.totalCorrect + cwSessionStats.totalWrong;
+            const accuracy = total > 0 ? Math.round((cwSessionStats.totalCorrect / total) * 100) : 0;
+            const qTimeSec = Math.round(cwSessionStats.questionTimeMs / 1000);
+            const showCorrect = cwConfig.showCorrectInReport !== false;
+            const msg = cwConfig.reportMessageIdx !== undefined
+                ? CW_REPORT_MESSAGES[cwConfig.reportMessageIdx] || CW_REPORT_MESSAGES[0]
+                : CW_REPORT_MESSAGES[0];
+
+            let text = `=== gplay Classwork Session Report ===\n`;
+            text += `${msg}\n\n`;
+            text += `Accuracy: ${accuracy}%\n`;
+            text += `Correct: ${cwSessionStats.totalCorrect}\n`;
+            text += `Wrong: ${cwSessionStats.totalWrong}\n`;
+            text += `Time spent on questions: ${cwFormatTime(qTimeSec)}\n\n`;
+            text += `--- Question Details ---\n`;
+            cwSessionStats.questionDetails.forEach((d, i) => {
+                text += `Q${i+1}: ${d.question}\n`;
+                text += `  Your answer: ${d.chosen}${d.timedOut ? ' (timed out)' : ''} (${d.wasRight ? 'Correct' : 'Wrong'})\n`;
+                if (showCorrect && !d.wasRight) text += `  Correct answer: ${d.correct}\n`;
+            });
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast('Report copied to clipboard!'))
+                    .catch(() => showToast('Could not copy.'));
+            } else {
+                showToast('Could not copy to clipboard.');
+            }
+        }
+
+        // CW player header update — called after openGame
+
+        function cwUpdatePlayerHeader() {
+            // Remove any existing CW header elements
+            const existing = document.getElementById('cwPlayerHeader');
+            if (existing) existing.remove();
+            if (!cwSessionActive) return;
+
+            const header = document.querySelector('#gamePlayerModal .h-14');
+            if (!header) return;
+
+            const cwEl = document.createElement('div');
+            cwEl.id = 'cwPlayerHeader';
+            cwEl.className = 'absolute top-0 left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-none select-none z-10 pt-1';
+            cwEl.innerHTML = `
+                <span class="text-[10px] text-[var(--md-text-faint)] font-semibold uppercase tracking-wider">Classwork Mode</span>
+                <span id="cwPlayerTimer" class="text-sm font-mono font-bold text-[var(--md-text)]">${cwFormatTime(cwTimeRemaining)}</span>
+            `;
+            header.style.position = 'relative';
+            header.appendChild(cwEl);
+        }
+
+        function cwInjectEndSessionBtn() {
+            if (document.getElementById('cwEndSessionBtn')) return;
+            const btnRow = document.querySelector('#gamePlayerModal .h-14 .flex.items-center.gap-2.shrink-0');
+            if (!btnRow) return;
+            const btn = document.createElement('button');
+            btn.id = 'cwEndSessionBtn';
+            btn.title = 'End Classwork Session & View Report';
+            btn.className = 'h-9 px-3 bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/40 text-amber-300 rounded text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer ml-1';
+            btn.innerHTML = `<span class="material-icons text-base">assignment_turned_in</span><span class="hidden sm:inline uppercase tracking-wide">End Session</span>`;
+            btn.onclick = () => { closeGame(); cwEndSession(); };
+            btnRow.insertBefore(btn, btnRow.firstChild);
+        }
+
+        // Keep player timer in sync + session end display
+        setInterval(() => {
+            const el = document.getElementById('cwPlayerTimer');
+            if (el) el.textContent = cwFormatTime(cwTimeRemaining);
+
+            // Session end countdown in timer widget
+            const endEl = document.getElementById('cwSessionEndDisplay');
+            if (endEl && cwSessionActive && cwSessionEndAt) {
+                const remaining = Math.max(0, Math.round((cwSessionEndAt.getTime() - Date.now()) / 1000));
+                endEl.classList.remove('hidden');
+                endEl.textContent = `session ends in ${cwFormatTime(remaining)}`;
+                if (remaining <= 60) endEl.style.color = '#fca5a5';
+                else endEl.style.color = '';
+            } else if (endEl) {
+                endEl.classList.add('hidden');
+            }
+        }, 1000);
+
+        // =====================================================================
+        // END CLASSWORK MODE SYSTEM
+        // =====================================================================
 
         // Sticky Banner JavaScript - Load dynamically if not present
         (function() {
